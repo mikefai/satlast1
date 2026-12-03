@@ -1259,6 +1259,12 @@ button, input {
   vertical-align: super;
 }
 
+.math sub {
+  font-size: 0.72em;
+  line-height: 0;
+  vertical-align: sub;
+}
+
 .frac {
   display: inline-flex;
   flex-direction: column;

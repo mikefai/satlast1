@@ -2,7 +2,7 @@
 // Handles navigation, timer, highlights/notes, option eliminator, SPR validation,
 // persistence, scaled scoring (400-1600), and question-by-question review.
 
-const STORAGE_KEY = 'bluebook_sat_exam_state_v1';
+const STORAGE_KEY = 'bluebook_sat_exam_state_v2_hard';
 
 const state = {
   view: 'lobby', // 'lobby' | 'exam' | 'break' | 'score'

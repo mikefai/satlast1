@@ -1,6 +1,6 @@
 # Bluebook™ Digital SAT Practice Exam
 
-An authentic, offline-ready **College Board Bluebook™-style Digital SAT** practice exam web application containing all **98 questions** across four adaptive-structure modules.
+An authentic, offline-ready **College Board Bluebook™-style Digital SAT** practice exam web application calibrated to the **Hard / 1500+ Upper-Band** difficulty tier across all **98 questions** and four modules.
 
 ## Exam Structure
 - **Section 1, Module 1: Reading and Writing** — 27 questions (32 minutes)
