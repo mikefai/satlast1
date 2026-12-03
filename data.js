@@ -1187,19 +1187,30 @@ const MATH_MODULES = [
       {
         number: 4,
         domain: 'Geometry and Trigonometry',
-        skill: 'Similar Right Triangles and Cofunctions',
+        skill: 'Right Triangles and Trigonometry',
         difficulty: 'Hard',
         type: 'mc',
         pretest: false,
-        stem: `In right triangle <span class="math"><i>RST</i></span>, angle <span class="math"><i>T</i></span> is <span class="math">90&deg;</span>, and point <span class="math"><i>U</i></span> lies on hypotenuse <span class="math"><i>RS</i></span> such that <span class="math"><i>TU</i></span> is perpendicular to <span class="math"><i>RS</i></span>. If <span class="math">sin(&ang;<i>R</i>) = <span class="frac"><span class="num">7</span><span class="den">25</span></span></span>, what is the value of <span class="math">cos(&ang;<i>STU</i>)</span>?`,
+        figure: {
+          svg: `<svg viewBox="0 0 260 225" width="240" aria-label="Right triangle DEF with right angle at F and hypotenuse DE of length 34">
+            <polygon points="40,192 212,192 212,32" fill="none" stroke="#0c2340" stroke-width="2.2" stroke-linejoin="round"/>
+            <rect x="196" y="176" width="16" height="16" fill="none" stroke="#0c2340" stroke-width="1.6"/>
+            <text x="20" y="200" font-family="Georgia,serif" font-style="italic" font-size="16" fill="#0c2340">D</text>
+            <text x="219" y="200" font-family="Georgia,serif" font-style="italic" font-size="16" fill="#0c2340">F</text>
+            <text x="214" y="24" font-family="Georgia,serif" font-style="italic" font-size="16" fill="#0c2340">E</text>
+            <text x="102" y="102" font-family="Georgia,serif" font-size="15" font-weight="600" fill="#0c2340">34</text>
+          </svg>`,
+          note: 'Note: Figure not drawn to scale.'
+        },
+        stem: `Triangle <span class="math"><i>DEF</i></span> shown is a right triangle with right angle <span class="math"><i>F</i></span>, hypotenuse <span class="math"><i>DE</i> = 34</span>, and <span class="math">sin(&ang;<i>E</i>) = <span class="frac"><span class="num">8</span><span class="den">17</span></span></span>. What is the length of side <span class="math"><i>EF</i></span>?`,
         choices: [
-          { label: 'A', html: '<span class="math"><span class="frac"><span class="num">7</span><span class="den">25</span></span></span>' },
-          { label: 'B', html: '<span class="math"><span class="frac"><span class="num">7</span><span class="den">24</span></span></span>' },
-          { label: 'C', html: '<span class="math"><span class="frac"><span class="num">24</span><span class="den">25</span></span></span>' },
-          { label: 'D', html: '<span class="math"><span class="frac"><span class="num">25</span><span class="den">24</span></span></span>' }
+          { label: 'A', html: '<span class="math">15</span>' },
+          { label: 'B', html: '<span class="math">16</span>' },
+          { label: 'C', html: '<span class="math">30</span>' },
+          { label: 'D', html: '<span class="math">32</span>' }
         ],
         key: 'C',
-        explanation: `Both ∠R and ∠STU are complementary to ∠S, so ∠STU = ∠R. Using the 7-24-25 right triangle with sin(∠R) = 7/25, cos(∠STU) = cos(∠R) = 24/25.`
+        explanation: `Because sin(∠E) = DF / DE = 8/17 and DE = 34, DF = (8/17)(34) = 16. By the Pythagorean theorem, EF = √(34² &minus; 16²) = √(1156 &minus; 256) = √900 = 30. Trap B gives opposite leg DF instead of adjacent leg EF.`
       },
       {
         number: 5,
@@ -1296,19 +1307,38 @@ const MATH_MODULES = [
       {
         number: 11,
         domain: 'Geometry and Trigonometry',
-        skill: 'Circles and Tangent Lines in the Coordinate Plane',
+        skill: 'Circles and Arc Length Ratios',
         difficulty: 'Hard',
         type: 'mc',
         pretest: false,
-        stem: `In the <span class="math"><i>xy</i></span>-plane, a circle has center <span class="math">(3, &minus;4)</span> and passes through the point <span class="math">(9, 4)</span>. What is the slope of the line tangent to the circle at <span class="math">(9, 4)</span>?`,
+        figure: {
+          svg: `<svg viewBox="0 0 260 240" width="245" aria-label="Circle with center O, central angle x degrees subtending minor arc PSQ, and point R on major arc PRQ">
+            <circle cx="130" cy="120" r="85" fill="none" stroke="#0c2340" stroke-width="2.1"/>
+            <line x1="130" y1="120" x2="172.5" y2="46.4" stroke="#0c2340" stroke-width="1.9"/>
+            <line x1="130" y1="120" x2="209.9" y2="149.1" stroke="#0c2340" stroke-width="1.9"/>
+            <path d="M 144,95.8 A 28,28 0 0 1 156.3,129.6" fill="none" stroke="#1d4ed8" stroke-width="1.6"/>
+            <circle cx="130" cy="120" r="3.5" fill="#0c2340"/>
+            <circle cx="172.5" cy="46.4" r="3.5" fill="#0c2340"/>
+            <circle cx="209.9" cy="149.1" r="3.5" fill="#0c2340"/>
+            <circle cx="209.9" cy="90.9" r="3.5" fill="#0c2340"/>
+            <circle cx="50.1" cy="149.1" r="3.5" fill="#0c2340"/>
+            <text x="112" y="132" font-family="Georgia,serif" font-style="italic" font-size="15" fill="#0c2340">O</text>
+            <text x="176" y="38" font-family="Georgia,serif" font-style="italic" font-size="15" fill="#0c2340">Q</text>
+            <text x="219" y="160" font-family="Georgia,serif" font-style="italic" font-size="15" fill="#0c2340">P</text>
+            <text x="220" y="92" font-family="Georgia,serif" font-style="italic" font-size="15" fill="#0c2340">S</text>
+            <text x="30" y="160" font-family="Georgia,serif" font-style="italic" font-size="15" fill="#0c2340">R</text>
+            <text x="163" y="114" font-family="Georgia,serif" font-style="italic" font-size="15" fill="#1d4ed8">x&deg;</text>
+          </svg>`
+        },
+        stem: `The circle shown has center <span class="math"><i>O</i></span>, the length of minor arc <span class="math"><i>PSQ</i></span> is <span class="math">6&pi;</span>, and <span class="math"><i>x</i> = 80</span>. What is the length of major arc <span class="math"><i>PRQ</i></span>?`,
         choices: [
-          { label: 'A', html: '<span class="math">&minus;<span class="frac"><span class="num">4</span><span class="den">3</span></span></span>' },
-          { label: 'B', html: '<span class="math">&minus;<span class="frac"><span class="num">3</span><span class="den">4</span></span></span>' },
-          { label: 'C', html: '<span class="math"><span class="frac"><span class="num">3</span><span class="den">4</span></span></span>' },
-          { label: 'D', html: '<span class="math"><span class="frac"><span class="num">4</span><span class="den">3</span></span></span>' }
+          { label: 'A', html: '<span class="math">13.5&pi;</span>' },
+          { label: 'B', html: '<span class="math">21&pi;</span>' },
+          { label: 'C', html: '<span class="math">24&pi;</span>' },
+          { label: 'D', html: '<span class="math">27&pi;</span>' }
         ],
         key: 'B',
-        explanation: `The radius from (3, &minus;4) to (9, 4) has slope (4 &minus; (&minus;4)) / (9 &minus; 3) = 8/6 = 4/3. Because a tangent line is perpendicular to the radius at the point of tangency, its slope is the negative reciprocal: &minus;3/4.`
+        explanation: `Major arc PRQ is subtended by central angle 360° &minus; 80° = 280°. By proportionality of arc lengths to central angles, s / (6π) = 280 / 80 = 7/2, so s = 6π × (7/2) = 21π. Trap A is half the circumference; Trap D is the full circumference.`
       },
       {
         number: 12,
@@ -1404,19 +1434,19 @@ const MATH_MODULES = [
       {
         number: 17,
         domain: 'Geometry and Trigonometry',
-        skill: 'Inscribed Polygons and Special Right Triangles',
+        skill: 'Triangle Congruence Sufficiency',
         difficulty: 'Hard',
         type: 'mc',
         pretest: false,
-        stem: `An equilateral triangle is inscribed in a circle of radius <span class="math">8</span>. What is the area of the equilateral triangle?`,
+        stem: `In triangles <span class="math"><i>PQR</i></span> and <span class="math"><i>STU</i></span>, angles <span class="math"><i>Q</i></span> and <span class="math"><i>T</i></span> each have measure <span class="math">34&deg;</span>, and angles <span class="math"><i>R</i></span> and <span class="math"><i>U</i></span> each have measure <span class="math">52&deg;</span>. Which additional piece of information is sufficient to determine whether triangle <span class="math"><i>PQR</i></span> is congruent to triangle <span class="math"><i>STU</i></span>?`,
         choices: [
-          { label: 'A', html: '<span class="math">24<span class="rad"><span class="rad-inner">3</span></span></span>' },
-          { label: 'B', html: '<span class="math">32<span class="rad"><span class="rad-inner">3</span></span></span>' },
-          { label: 'C', html: '<span class="math">48<span class="rad"><span class="rad-inner">3</span></span></span>' },
-          { label: 'D', html: '<span class="math">64<span class="rad"><span class="rad-inner">3</span></span></span>' }
+          { label: 'A', html: 'The measure of angle <span class="math"><i>P</i></span>' },
+          { label: 'B', html: 'The length of side <span class="math"><i>PQ</i></span>' },
+          { label: 'C', html: 'The lengths of sides <span class="math"><i>QR</i></span> and <span class="math"><i>TU</i></span>' },
+          { label: 'D', html: 'No additional information is necessary.' }
         ],
         key: 'C',
-        explanation: `Dividing the inscribed equilateral triangle from the circle's center forms three congruent 30°-30°-120° triangles, each split into two 30°-60°-90° triangles with hypotenuse 8, half-side 4√3, and full side s = 8√3. Area = (√3 / 4)(8√3)² = (√3 / 4)(192) = 48√3.`
+        explanation: `Two pairs of congruent angles already establish that △PQR ~ △STU (AA similarity), where side QR corresponds to side TU. To determine whether two similar triangles are congruent (scale factor = 1), knowing the lengths of one pair of corresponding sides (QR and TU) is sufficient. Choice A is already determined (94°); Choice B gives only one triangle's side; Choice D confuses similarity with congruence.`
       },
       {
         number: 18,
@@ -1467,31 +1497,31 @@ const MATH_MODULES = [
       {
         number: 21,
         domain: 'Geometry and Trigonometry',
-        skill: '3D Volume Conservation',
+        skill: 'Area and Volume of Cylinders',
         difficulty: 'Hard',
         type: 'mc',
         pretest: true,
-        stem: `A right circular cone with a base radius of <span class="math">6</span> and a height of <span class="math">15</span> is filled completely with water. All of the water is then poured into an empty right circular cylinder with a base radius of <span class="math">5</span>. What is the height of the water in the cylinder?`,
+        stem: `The circumference of the base of a right circular cylinder is <span class="math">16&pi;</span> meters, and the height of the cylinder is <span class="math">9</span> meters. What is the volume, in cubic meters, of the cylinder?`,
         choices: [
-          { label: 'A', html: '<span class="math">3.6</span>' },
-          { label: 'B', html: '<span class="math">7.2</span>' },
-          { label: 'C', html: '<span class="math">10.8</span>' },
-          { label: 'D', html: '<span class="math">21.6</span>' }
+          { label: 'A', html: '<span class="math">72&pi;</span>' },
+          { label: 'B', html: '<span class="math">144&pi;</span>' },
+          { label: 'C', html: '<span class="math">576&pi;</span>' },
+          { label: 'D', html: '<span class="math">2,304&pi;</span>' }
         ],
-        key: 'B',
-        explanation: `Volume of the cone = (1/3)π(6²)(15) = 180π. Setting π(5²)h = 180π gives 25h = 180, so h = 180/25 = 7.2. Trap D omits the 1/3 factor for a cone.`
+        key: 'C',
+        explanation: `From C = 2πr = 16π, the radius is r = 8 meters. Volume V = πr²h = π(8²)(9) = 576π cubic meters. Trap B computes lateral surface area (16π × 9); Trap D squares the diameter (16² × 9).`
       },
       {
         number: 22,
-        domain: 'Algebra',
-        skill: 'Linear Functions and Inverse Notation',
+        domain: 'Geometry and Trigonometry',
+        skill: 'Right Triangle Area via Trigonometry',
         difficulty: 'Hard',
         type: 'spr',
         pretest: false,
-        stem: `For the linear function <span class="math"><i>f</i></span>, <span class="math"><i>f</i>(2) = 11</span> and <span class="math"><i>f</i>(8) = 29</span>. What is the value of <span class="math"><i>f</i>(15)</span>?`,
-        key: '50',
-        acceptedAnswers: ['50'],
-        explanation: `Slope m = (29 &minus; 11) / (8 &minus; 2) = 18/6 = 3. Moving 7 units from x = 8 to x = 15 increases y by 3 × 7 = 21, so f(15) = 29 + 21 = 50.`
+        stem: `In triangle <span class="math"><i>KLM</i></span>, angle <span class="math"><i>L</i></span> is a right angle, the measure of angle <span class="math"><i>M</i></span> is <span class="math">29&deg;</span>, and the length of <span class="math"><i>LM</i></span> is <span class="math">24</span> units. If the area, in square units, of triangle <span class="math"><i>KLM</i></span> can be represented by the expression <span class="math"><i>k</i> tan 29&deg;</span>, where <span class="math"><i>k</i></span> is a constant, what is the value of <span class="math"><i>k</i></span>?`,
+        key: '288',
+        acceptedAnswers: ['288'],
+        explanation: `Since ∠L = 90°, leg KL is opposite ∠M and leg LM = 24 is adjacent to ∠M. Thus tan 29° = KL / 24 → KL = 24 tan 29°. The triangle's area is (1/2)(LM)(KL) = (1/2)(24)(24 tan 29°) = 288 tan 29°, so k = 288.`
       }
     ]
   },
@@ -1584,19 +1614,38 @@ const MATH_MODULES = [
       {
         number: 5,
         domain: 'Geometry and Trigonometry',
-        skill: 'Inverted Similar Right Triangles',
+        skill: 'Lines, Angles, and Similar Triangles',
         difficulty: 'Hard',
         type: 'mc',
         pretest: false,
-        stem: `In right triangle <span class="math"><i>ABC</i></span>, angle <span class="math"><i>C</i></span> is <span class="math">90&deg;</span>, <span class="math"><i>AC</i> = 15</span>, and <span class="math"><i>BC</i> = 20</span>. Point <span class="math"><i>D</i></span> lies on hypotenuse <span class="math"><i>AB</i></span> and point <span class="math"><i>E</i></span> lies on side <span class="math"><i>BC</i></span> such that <span class="math"><i>DE</i> &perp; <i>AB</i></span> and <span class="math"><i>BE</i> = 10</span>. What is the length of segment <span class="math"><i>DE</i></span>?`,
+        figure: {
+          svg: `<svg viewBox="0 0 300 220" width="285" aria-label="Intersecting segments AD and BC at point P forming triangles APB and CPD with angles A and C marked a degrees">
+            <line x1="42" y1="44" x2="258" y2="176" stroke="#0c2340" stroke-width="2.1"/>
+            <line x1="42" y1="184" x2="258" y2="52" stroke="#0c2340" stroke-width="2.1"/>
+            <line x1="42" y1="44" x2="42" y2="184" stroke="#0c2340" stroke-width="2.1"/>
+            <line x1="258" y1="52" x2="258" y2="176" stroke="#0c2340" stroke-width="2.1"/>
+            <path d="M 42,72 A 28,28 0 0 0 66,59" fill="none" stroke="#1d4ed8" stroke-width="1.6"/>
+            <path d="M 234,67 A 28,28 0 0 0 258,80" fill="none" stroke="#1d4ed8" stroke-width="1.6"/>
+            <circle cx="150" cy="114" r="3" fill="#0c2340"/>
+            <text x="24" y="42" font-family="Georgia,serif" font-style="italic" font-size="16" fill="#0c2340">A</text>
+            <text x="24" y="196" font-family="Georgia,serif" font-style="italic" font-size="16" fill="#0c2340">B</text>
+            <text x="265" y="50" font-family="Georgia,serif" font-style="italic" font-size="16" fill="#0c2340">C</text>
+            <text x="265" y="186" font-family="Georgia,serif" font-style="italic" font-size="16" fill="#0c2340">D</text>
+            <text x="145" y="98" font-family="Georgia,serif" font-style="italic" font-size="16" fill="#0c2340">P</text>
+            <text x="53" y="88" font-family="Georgia,serif" font-style="italic" font-size="14" fill="#1d4ed8">a&deg;</text>
+            <text x="230" y="92" font-family="Georgia,serif" font-style="italic" font-size="14" fill="#1d4ed8">a&deg;</text>
+          </svg>`,
+          note: 'Note: Figure not drawn to scale.'
+        },
+        stem: `In the figure shown, segments <span class="math"><i>AD</i></span> and <span class="math"><i>BC</i></span> intersect at point <span class="math"><i>P</i></span>. If <span class="math"><i>CP</i> = 56</span>, <span class="math"><i>AP</i> = 64</span>, <span class="math"><i>AB</i> = 48</span>, and <span class="math"><i>BP</i> = 96</span>, what is the length of segment <span class="math"><i>CD</i></span>?`,
         choices: [
-          { label: 'A', html: '<span class="math">6</span>' },
-          { label: 'B', html: '<span class="math">7.5</span>' },
-          { label: 'C', html: '<span class="math">8</span>' },
-          { label: 'D', html: '<span class="math">12.5</span>' }
+          { label: 'A', html: '<span class="math">28</span>' },
+          { label: 'B', html: '<span class="math">42</span>' },
+          { label: 'C', html: '<span class="math">52</span>' },
+          { label: 'D', html: '<span class="math">56</span>' }
         ],
-        key: 'A',
-        explanation: `Hypotenuse AB = √(15² + 20²) = 25. Right triangles BDE and BCA share ∠B, so △BDE ~ △BCA with hypotenuse BE corresponding to hypotenuse AB. Thus DE / AC = BE / AB → DE / 15 = 10 / 25 → DE = 6. Trap B mistakenly pairs BE with leg BC (10/20 × 15 = 7.5).`
+        key: 'B',
+        explanation: `Vertical angles ∠APB and ∠CPD are congruent, and ∠A = ∠C = a°, so △APB ~ △CPD by AA similarity. Corresponding sides satisfy CD / AB = CP / AP (BP = 96 is extraneous information!). Thus CD / 48 = 56 / 64 = 7/8, giving CD = 48 × (7/8) = 42. Trap A mistakenly uses BP = 96 in the denominator (48 × 56/96 = 28).`
       },
       {
         number: 6,
@@ -1658,14 +1707,43 @@ const MATH_MODULES = [
       {
         number: 9,
         domain: 'Geometry and Trigonometry',
-        skill: 'Circles Tangent to Axes',
+        skill: 'Area of Coordinate Polygons',
         difficulty: 'Hard',
         type: 'spr',
         pretest: true,
-        stem: `In the <span class="math"><i>xy</i></span>-plane, the graph of <span class="math"><i>x</i><sup>2</sup> + <i>y</i><sup>2</sup> &minus; 12<i>x</i> + 16<i>y</i> = <i>k</i></span> is a circle that is tangent to the <span class="math"><i>x</i></span>-axis. What is the value of the constant <span class="math"><i>k</i></span>?`,
-        key: '-36',
-        acceptedAnswers: ['-36'],
-        explanation: `Complete the square: (x &minus; 6)² + (y + 8)² = k + 36 + 64 = k + 100. The center is (6, &minus;8), whose distance to the x-axis (y = 0) is |&minus;8| = 8. Tangency requires r² = 64, so k + 100 = 64 → k = &minus;36.`
+        figure: {
+          svg: `<svg viewBox="0 0 320 320" width="296" aria-label="Coordinate plane from -8 to 8 showing four plotted points at (-5,-1), (1,5), (5,1), and (-1,-5)">
+            <defs>
+              <pattern id="grid17" width="17" height="17" patternUnits="userSpaceOnUse" x="24" y="24">
+                <path d="M 17 0 L 0 0 0 17" fill="none" stroke="#e2e8f0" stroke-width="1"/>
+              </pattern>
+            </defs>
+            <rect x="24" y="24" width="272" height="272" fill="url(#grid17)" stroke="#cbd5e1" stroke-width="1"/>
+            <line x1="18" y1="160" x2="304" y2="160" stroke="#0c2340" stroke-width="1.8"/>
+            <line x1="160" y1="302" x2="160" y2="16" stroke="#0c2340" stroke-width="1.8"/>
+            <polygon points="306,160 298,156 298,164" fill="#0c2340"/>
+            <polygon points="160,14 156,22 164,22" fill="#0c2340"/>
+            <text x="308" y="164" font-family="Georgia,serif" font-style="italic" font-size="14" fill="#0c2340">x</text>
+            <text x="165" y="18" font-family="Georgia,serif" font-style="italic" font-size="14" fill="#0c2340">y</text>
+            <text x="148" y="173" font-family="Georgia,serif" font-style="italic" font-size="11" fill="#475569">O</text>
+            <g font-family="JetBrains Mono,monospace" font-size="9.5" fill="#475569" text-anchor="middle">
+              <text x="24" y="174">-8</text><text x="58" y="174">-6</text><text x="92" y="174">-4</text><text x="126" y="174">-2</text>
+              <text x="194" y="174">2</text><text x="228" y="174">4</text><text x="262" y="174">6</text><text x="296" y="174">8</text>
+            </g>
+            <g font-family="JetBrains Mono,monospace" font-size="9.5" fill="#475569" text-anchor="end">
+              <text x="155" y="28">8</text><text x="155" y="62">6</text><text x="155" y="96">4</text><text x="155" y="130">2</text>
+              <text x="155" y="198">-2</text><text x="155" y="232">-4</text><text x="155" y="266">-6</text><text x="155" y="300">-8</text>
+            </g>
+            <circle cx="75" cy="177" r="4.8" fill="#1d4ed8"/>
+            <circle cx="177" cy="75" r="4.8" fill="#1d4ed8"/>
+            <circle cx="245" cy="143" r="4.8" fill="#1d4ed8"/>
+            <circle cx="143" cy="245" r="4.8" fill="#1d4ed8"/>
+          </svg>`
+        },
+        stem: `A rectangle is formed by the four points shown in the <span class="math"><i>xy</i></span>-plane: <span class="math">(&minus;5, &minus;1)</span>, <span class="math">(1, 5)</span>, <span class="math">(5, 1)</span>, and <span class="math">(&minus;1, &minus;5)</span>. What is the area, in square units, of the rectangle?`,
+        key: '48',
+        acceptedAnswers: ['48'],
+        explanation: `Compute the lengths of two adjacent sides using the distance formula: from (&minus;5, &minus;1) to (1, 5), length = √((1 &minus; (&minus;5))² + (5 &minus; (&minus;1))²) = √(36 + 36) = √72 = 6√2. From (1, 5) to (5, 1), width = √((5 &minus; 1)² + (1 &minus; 5)²) = √(16 + 16) = √32 = 4√2. Area = (6√2)(4√2) = 24 × 2 = 48.`
       },
       {
         number: 10,
@@ -1733,19 +1811,19 @@ const MATH_MODULES = [
       {
         number: 14,
         domain: 'Geometry and Trigonometry',
-        skill: 'Radian Arc Length and Inscribed Triangle Area',
+        skill: 'Circles with Radical Parameters',
         difficulty: 'Hard',
         type: 'mc',
         pretest: false,
-        stem: `A circle with center <span class="math"><i>O</i></span> has a radius of <span class="math">10</span>. Points <span class="math"><i>A</i></span> and <span class="math"><i>B</i></span> lie on the circle such that the length of minor arc <span class="math"><i>AB</i></span> is <span class="math"><span class="frac"><span class="num">10&pi;</span><span class="den">3</span></span></span>. What is the area of triangle <span class="math"><i>AOB</i></span>?`,
+        stem: `<div style="text-align:center;margin-bottom:12px;"><span class="math"><i>x</i><sup>2</sup> + <i>x</i><span class="rad"><span class="rad-inner"><i>t</i></span></span> + <i>y</i><sup>2</sup> &minus; 3<i>y</i> &minus; 54 = 0</span></div>The given equation, where <span class="math"><i>t</i></span> is a positive constant, defines a circle in the <span class="math"><i>xy</i></span>-plane. The radius of this circle is <span class="math"><span class="rad"><span class="rad-inner">70</span></span></span>. What is the value of <span class="math"><i>t</i></span>?`,
         choices: [
-          { label: 'A', html: '<span class="math">25</span>' },
-          { label: 'B', html: '<span class="math">25<span class="rad"><span class="rad-inner">3</span></span></span>' },
-          { label: 'C', html: '<span class="math">50<span class="rad"><span class="rad-inner">3</span></span></span>' },
-          { label: 'D', html: '<span class="math"><span class="frac"><span class="num">50&pi;</span><span class="den">3</span></span></span>' }
+          { label: 'A', html: '<span class="math">55</span>' },
+          { label: 'B', html: '<span class="math">61</span>' },
+          { label: 'C', html: '<span class="math">64</span>' },
+          { label: 'D', html: '<span class="math">73</span>' }
         ],
-        key: 'B',
-        explanation: `From s = rθ: 10π/3 = 10θ → θ = π/3 radians = 60°. Since OA = OB = 10 and the included angle is 60°, △AOB is equilateral with side 10 and area (√3 / 4)(10²) = 25√3. Trap D computes the sector area instead of the triangle area.`
+        key: 'A',
+        explanation: `Move 54 to the right and complete the square in both variables: (x + √t / 2)² + (y &minus; 3/2)² = 54 + t/4 + 9/4 = (225 + t) / 4. Since r = √70, r² = 70, so (225 + t) / 4 = 70 → 225 + t = 280 → t = 55. Trap C omits adding (3/2)² = 9/4; Trap D subtracts 9/4 instead of adding.`
       },
       {
         number: 15,

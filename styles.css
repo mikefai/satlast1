@@ -888,6 +888,33 @@ button, input {
   text-align: left;
 }
 
+/* Official-Style Geometry & Coordinate SVG Figures */
+.sat-figure-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 16px 12px;
+  background: #ffffff;
+  border: 1px solid var(--bb-border-subtle);
+  border-radius: 10px;
+  margin-bottom: 18px;
+}
+
+.sat-figure-wrap svg {
+  max-width: 100%;
+  height: auto;
+  display: block;
+}
+
+.sat-figure-note {
+  margin-top: 10px;
+  font-size: 0.84rem;
+  font-style: italic;
+  color: var(--bb-ink-secondary);
+  text-align: center;
+}
+
 /* Highlighting & Notes Banner */
 .highlight-toolbar {
   display: flex;

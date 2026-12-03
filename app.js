@@ -2,7 +2,7 @@
 // Handles navigation, timer, highlights/notes, option eliminator, SPR validation,
 // persistence, scaled scoring (400-1600), and question-by-question review.
 
-const STORAGE_KEY = 'bluebook_sat_exam_state_v3_band7';
+const STORAGE_KEY = 'bluebook_sat_exam_state_v4_math_refined';
 
 const state = {
   view: 'lobby', // 'lobby' | 'exam' | 'break' | 'score'
@@ -346,17 +346,20 @@ function renderActiveQuestion() {
 
   const isRW = mod.section === 'Reading and Writing';
   const isSPR = q.type === 'spr';
-  const hasMathTable = !isRW && Boolean(q.table);
-  const useSplit = isRW || isSPR || hasMathTable;
+  const hasMathVisual = !isRW && (Boolean(q.table) || Boolean(q.figure));
+  const useSplit = isRW || isSPR || hasMathVisual;
 
   ws.classList.toggle('split-mode', useSplit);
 
   if (useSplit) {
-    const leftHtml = isRW
-      ? buildPassagePaneHtml(q, ms)
-      : isSPR
-        ? buildSprDirectionsHtml()
-        : buildMathTablePaneHtml(q);
+    let leftHtml = '';
+    if (isRW) {
+      leftHtml = buildPassagePaneHtml(q, ms);
+    } else {
+      if (q.figure) leftHtml += buildMathFigureHtml(q.figure);
+      if (q.table) leftHtml += buildMathTablePaneHtml(q);
+      if (isSPR) leftHtml += buildSprDirectionsHtml();
+    }
 
     const rightHtml = buildQuestionCardHtml(q, ms);
 
@@ -469,6 +472,15 @@ function buildPassagePaneHtml(q, ms) {
     ${hlToolbar}
     <div class="passage-container" id="passageEditableArea">${passageHtml}</div>
     ${noteArea}
+  `;
+}
+
+function buildMathFigureHtml(fig) {
+  return `
+    <div class="sat-figure-wrap">
+      ${fig.svg}
+      ${fig.note ? `<div class="sat-figure-note">${fig.note}</div>` : ''}
+    </div>
   `;
 }
 
@@ -1207,7 +1219,7 @@ function renderReviewDetailModal() {
 
   const { module: mod, question: q, userAns, answered, correct } = item;
   const isRW = mod.section === 'Reading and Writing';
-  const hasLeft = isRW || Boolean(q.table);
+  const hasLeft = isRW || Boolean(q.table) || Boolean(q.figure);
 
   document.getElementById('reviewDetailTitle').textContent =
     `${mod.title} — Question ${q.number} (${q.domain} • ${q.difficulty}${q.pretest ? ' • Unscored Pretest' : ''})`;
@@ -1221,8 +1233,9 @@ function renderReviewDetailModal() {
   let leftCol = '';
   if (isRW) {
     leftCol = `<div class="passage-container">${buildPassageContentHtml(q)}</div>`;
-  } else if (q.table) {
-    leftCol = `<div>${buildTableHtml(q.table)}</div>`;
+  } else {
+    if (q.figure) leftCol += buildMathFigureHtml(q.figure);
+    if (q.table) leftCol += `<div>${buildTableHtml(q.table)}</div>`;
   }
 
   let choicesHtml = '';
