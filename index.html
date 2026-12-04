@@ -34,7 +34,7 @@
         </div>
 
         <div class="lobby-topbar-right">
-          <span id="lobbyOverallBadge" class="lobby-progress-pill">0 / 98 answered</span>
+          <span id="lobbyOverallBadge" class="lobby-progress-pill">0 / 0 answered</span>
           <span class="lobby-badge">Band 7 Hard &bull; Desmos Enabled</span>
         </div>
       </div>
@@ -89,22 +89,22 @@
             </span>
           </div>
 
-          <div class="summary-stats-grid">
+          <div class="summary-stats-grid" id="lobbyStatsGrid">
             <div class="summary-stat">
-              <div class="summary-stat-val">98</div>
-              <div class="summary-stat-label">Questions (92 Scored)</div>
+              <div class="summary-stat-val" id="statTotalQuestions">&mdash;</div>
+              <div class="summary-stat-label" id="statScoredLabel">Questions</div>
             </div>
             <div class="summary-stat">
-              <div class="summary-stat-val">2h 14m</div>
+              <div class="summary-stat-val" id="statTotalTime">&mdash;</div>
               <div class="summary-stat-label">Total Testing Time</div>
             </div>
             <div class="summary-stat">
-              <div class="summary-stat-val">54</div>
+              <div class="summary-stat-val" id="statRwCount">&mdash;</div>
               <div class="summary-stat-label">Reading &amp; Writing</div>
             </div>
             <div class="summary-stat">
-              <div class="summary-stat-val">44</div>
-              <div class="summary-stat-label">Math &bull; 11 SPR</div>
+              <div class="summary-stat-val" id="statMathCount">&mdash;</div>
+              <div class="summary-stat-label" id="statMathSprLabel">Math</div>
             </div>
           </div>
 
@@ -120,6 +120,15 @@
           </div>
         </aside>
       </section>
+
+      <div class="section-heading-row">
+        <div>
+          <h2 class="section-heading">Practice Exams</h2>
+          <p class="section-hint">Select a practice form below. Your answers and timers are saved separately for each exam.</p>
+        </div>
+      </div>
+
+      <div id="examPicker" class="exam-picker" role="region" aria-label="Practice exam picker"></div>
 
       <div class="section-heading-row">
         <div>
@@ -283,7 +292,7 @@
       <div class="score-eyebrow">Section 1 Complete</div>
       <h1>Take a 10-Minute Break</h1>
       <div id="breakTimerDisplay" class="break-timer">10:00</div>
-      <p>
+      <p id="breakSummaryText">
         You have completed Reading and Writing. When you are ready, continue to Section 2: Math (Module 1, 22 questions, 35 minutes). The built-in <strong>Desmos Graphing Calculator</strong> and Reference Sheet will be enabled automatically.
       </p>
       <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
@@ -309,7 +318,7 @@
           <div class="lobby-brand-text">
             <span class="lobby-brand-name">Bluebook&trade;</span>
             <span class="lobby-brand-sep">/</span>
-            <span class="lobby-brand-sub">Score Report &amp; Answer Review</span>
+            <span id="scoreHeaderSubtitle" class="lobby-brand-sub">Score Report &amp; Answer Review</span>
           </div>
         </div>
         <button id="scoreBackToLobbyBtn" class="btn btn-secondary btn-sm" type="button">Back to Lobby</button>
@@ -555,6 +564,7 @@
 
   <script src="data/registry.js"></script>
   <script src="data/exam-1.js"></script>
+  <script src="exam-store.js"></script>
   <script src="calculator.js"></script>
   <script src="app.js"></script>
 </body>

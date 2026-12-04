@@ -2,11 +2,8 @@
 // Handles navigation, timer, highlights/notes, option eliminator, SPR validation,
 // persistence, scaled scoring (400-1600), and question-by-question review.
 
-const SAT_MODULES = window.SAT_EXAMS[0].modules;
-
-const STORAGE_KEY = 'bluebook_sat_exam_state_v4_math_refined';
-
 const state = {
+  examId: null,
   view: 'lobby', // 'lobby' | 'exam' | 'break' | 'score'
   timedMode: true,
   currentModuleIdx: 0,
@@ -18,7 +15,7 @@ const state = {
   largeFont: false,
   highContrast: false,
   leftPanePercent: 50,
-  // Per-module progress keyed by module.id
+  // Per-module progress keyed by module.id for the active exam
   modules: {},
   // Score report review filter
   reviewFilter: 'all', // 'all' | 'incorrect' | 'flagged' | 'pretest' | moduleId
@@ -31,8 +28,54 @@ let breakInterval = null;
 let breakSecondsRemaining = 10 * 60;
 
 // ============================================================================
-// INITIALIZATION & PERSISTENCE
+// EXAM REGISTRY & INITIALIZATION / PERSISTENCE
 // ============================================================================
+function getRegisteredExams() {
+  return Array.isArray(window.SAT_EXAMS) ? window.SAT_EXAMS : [];
+}
+
+function getActiveExam() {
+  if (!state.examId) return undefined;
+  return getRegisteredExams().find(exam => exam && exam.id === state.examId);
+}
+
+function getModules() {
+  const exam = getActiveExam();
+  return exam && Array.isArray(exam.modules) ? exam.modules : [];
+}
+
+function computeExamTotals(exam) {
+  if (!exam || !Array.isArray(exam.modules)) {
+    return { totalQuestions: 0, pretestCount: 0 };
+  }
+  let totalQuestions = 0;
+  let pretestCount = 0;
+  exam.modules.forEach(mod => {
+    if (!mod) return;
+    if (Array.isArray(mod.questions)) {
+      totalQuestions += mod.questions.length;
+      mod.questions.forEach(q => {
+        if (q && q.pretest) pretestCount += 1;
+      });
+    } else {
+      totalQuestions += Number(mod.totalQuestions) || 0;
+      if (Array.isArray(mod.pretestQuestions)) {
+        pretestCount += mod.pretestQuestions.length;
+      }
+    }
+  });
+  return { totalQuestions, pretestCount };
+}
+
+function getStorage() {
+  try {
+    return window.localStorage;
+  } catch (err) {
+    console.warn('localStorage unavailable:', err);
+    return null;
+  }
+}
+
 function createDefaultModuleState(mod) {
   return {
     answers: {},      // { qNum: 'A' | '12' }
@@ -46,62 +89,163 @@ function createDefaultModuleState(mod) {
   };
 }
 
-function initState() {
-  SAT_MODULES.forEach(mod => {
-    state.modules[mod.id] = createDefaultModuleState(mod);
-  });
+function normalizeModuleState(mod, savedMod) {
+  const base = createDefaultModuleState(mod);
+  if (!savedMod || typeof savedMod !== 'object') return base;
+  const merged = Object.assign(base, savedMod);
+  if (!merged.answers || typeof merged.answers !== 'object') merged.answers = {};
+  if (!merged.flagged || typeof merged.flagged !== 'object') merged.flagged = {};
+  if (!merged.eliminated || typeof merged.eliminated !== 'object') merged.eliminated = {};
+  if (!merged.notes || typeof merged.notes !== 'object') merged.notes = {};
+  if (!merged.highlights || typeof merged.highlights !== 'object') merged.highlights = {};
+  if (typeof merged.timeRemaining !== 'number' || !Number.isFinite(merged.timeRemaining)) {
+    merged.timeRemaining = mod.durationSeconds;
+  }
+  merged.completed = Boolean(merged.completed);
+  merged.started = Boolean(merged.started);
+  return merged;
+}
 
+function buildModuleStatesForExam(exam, savedModules) {
+  const modulesMap = {};
+  if (!exam || !Array.isArray(exam.modules)) return modulesMap;
+  const src = savedModules && typeof savedModules === 'object' ? savedModules : {};
+  exam.modules.forEach(mod => {
+    modulesMap[mod.id] = normalizeModuleState(mod, src[mod.id]);
+  });
+  return modulesMap;
+}
+
+function loadActiveExamModules(storage = getStorage()) {
+  const exam = getActiveExam();
+  if (!exam) {
+    state.modules = {};
+    return;
+  }
+  let saved = null;
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) {
-      const saved = JSON.parse(raw);
-      if (typeof saved.timedMode === 'boolean') state.timedMode = saved.timedMode;
-      if (typeof saved.largeFont === 'boolean') state.largeFont = saved.largeFont;
-      if (typeof saved.highContrast === 'boolean') state.highContrast = saved.highContrast;
-      if (saved.modules) {
-        SAT_MODULES.forEach(mod => {
-          if (saved.modules[mod.id]) {
-            state.modules[mod.id] = Object.assign(
-              createDefaultModuleState(mod),
-              saved.modules[mod.id]
-            );
-          }
-        });
-      }
-    }
+    saved = storage ? window.ExamStore.loadExamModules(storage, exam.id) : null;
   } catch (err) {
-    console.warn('Could not load saved Bluebook state:', err);
+    console.warn('Could not load saved exam modules:', err);
+  }
+  state.modules = buildModuleStatesForExam(exam, saved);
+}
+
+function saveMetaState(storage = getStorage()) {
+  if (!storage) return;
+  try {
+    window.ExamStore.saveMeta(storage, {
+      lastExamId: state.examId,
+      timedMode: state.timedMode,
+      largeFont: state.largeFont,
+      highContrast: state.highContrast
+    });
+  } catch (err) {
+    console.warn('Could not save Bluebook metadata:', err);
   }
 }
 
-function saveState() {
+function initState() {
+  const storage = getStorage();
+  const exams = getRegisteredExams();
+
   try {
-    localStorage.setItem(
-      STORAGE_KEY,
-      JSON.stringify({
-        timedMode: state.timedMode,
-        largeFont: state.largeFont,
-        highContrast: state.highContrast,
-        modules: state.modules
-      })
-    );
+    if (storage) {
+      window.ExamStore.migrateLegacy(storage);
+    }
+  } catch (err) {
+    console.warn('Could not migrate legacy Bluebook state:', err);
+  }
+
+  let meta = { lastExamId: null, timedMode: true, largeFont: false, highContrast: false };
+  try {
+    if (storage) {
+      meta = window.ExamStore.loadMeta(storage);
+    }
+  } catch (err) {
+    console.warn('Could not load Bluebook metadata:', err);
+  }
+
+  state.timedMode = meta.timedMode;
+  state.largeFont = meta.largeFont;
+  state.highContrast = meta.highContrast;
+  state.examId = window.ExamStore.resolveExamId(exams, meta.lastExamId);
+
+  loadActiveExamModules(storage);
+}
+
+function saveState() {
+  const storage = getStorage();
+  if (!storage) return;
+  try {
+    if (state.examId) {
+      window.ExamStore.saveExamModules(storage, state.examId, state.modules);
+    }
+    saveMetaState(storage);
   } catch (err) {
     console.warn('Could not save Bluebook state:', err);
   }
 }
 
+function selectExam(examId) {
+  const targetExam = getRegisteredExams().find(exam => exam && exam.id === examId);
+  if (!targetExam) return;
+
+  stopTimers();
+  const storage = getStorage();
+  if (storage && state.examId) {
+    try {
+      window.ExamStore.saveExamModules(storage, state.examId, state.modules);
+    } catch (err) {
+      console.warn('Could not save current exam modules:', err);
+    }
+  }
+
+  state.examId = targetExam.id;
+  state.currentModuleIdx = 0;
+  state.currentQuestionIdx = 0;
+  state.inModuleReview = false;
+  state.reviewFilter = 'all';
+  state.reviewFilteredList = [];
+  state.reviewActiveIdx = 0;
+
+  loadActiveExamModules(storage);
+  saveMetaState(storage);
+
+  if (state.view !== 'lobby') {
+    showView('lobby');
+  } else {
+    renderLobby();
+  }
+}
+
 function getCurrentModule() {
-  return SAT_MODULES[state.currentModuleIdx];
+  return getModules()[state.currentModuleIdx];
 }
 
 function getCurrentModState() {
-  return state.modules[getCurrentModule().id];
+  const mod = getCurrentModule();
+  return mod ? state.modules[mod.id] : undefined;
 }
 
-function hasAnyProgress() {
-  return SAT_MODULES.some(m => {
-    const ms = state.modules[m.id];
-    return ms.started || ms.completed || Object.keys(ms.answers).length > 0;
+function countAnsweredInModule(ms) {
+  if (!ms || !ms.answers || typeof ms.answers !== 'object') return 0;
+  return Object.values(ms.answers).filter(v => v !== undefined && String(v).trim() !== '').length;
+}
+
+function countAnsweredForExam(exam, moduleStates) {
+  if (!exam || !Array.isArray(exam.modules)) return 0;
+  return exam.modules.reduce((acc, mod) => {
+    const ms = moduleStates ? moduleStates[mod.id] : null;
+    return acc + countAnsweredInModule(ms);
+  }, 0);
+}
+
+function hasAnyProgress(exam = getActiveExam(), moduleStates = state.modules) {
+  const modules = exam && Array.isArray(exam.modules) ? exam.modules : [];
+  return modules.some(m => {
+    const ms = moduleStates && moduleStates[m.id];
+    return Boolean(ms && (ms.started || ms.completed || countAnsweredInModule(ms) > 0));
   });
 }
 
@@ -122,9 +266,16 @@ function showView(viewName) {
   if (viewName === 'lobby') {
     renderLobby();
   } else if (viewName === 'exam') {
+    if (!getCurrentModule()) return;
     renderExamShell();
     startModuleTimer();
   } else if (viewName === 'break') {
+    const mathM1 = getModules()[2];
+    const breakSummaryEl = document.getElementById('breakSummaryText');
+    if (breakSummaryEl && mathM1) {
+      const mins = Math.round(mathM1.durationSeconds / 60);
+      breakSummaryEl.innerHTML = `You have completed Reading and Writing. When you are ready, continue to Section 2: Math (Module 1, ${mathM1.totalQuestions} questions, ${mins} minutes). The built-in <strong>Desmos Graphing Calculator</strong> and Reference Sheet will be enabled automatically.`;
+    }
     startBreakTimer();
   } else if (viewName === 'score') {
     renderScoreReport();
@@ -159,23 +310,147 @@ function closeFloatingModals() {
 // ============================================================================
 // LOBBY RENDERING
 // ============================================================================
+function formatDurationSummary(totalSeconds) {
+  const totalMins = Math.round((totalSeconds || 0) / 60);
+  const hrs = Math.floor(totalMins / 60);
+  const mins = totalMins % 60;
+  if (hrs > 0 && mins > 0) return `${hrs}h ${mins}m`;
+  if (hrs > 0) return `${hrs}h`;
+  return `${mins}m`;
+}
+
+function updateLobbySpecifications(exam, totals) {
+  const modules = exam && Array.isArray(exam.modules) ? exam.modules : [];
+  let totalSecs = 0;
+  let rwQuestions = 0;
+  let mathQuestions = 0;
+  let sprQuestions = 0;
+
+  modules.forEach(mod => {
+    if (!mod) return;
+    totalSecs += Number(mod.durationSeconds) || 0;
+    const qCount = Array.isArray(mod.questions) ? mod.questions.length : (Number(mod.totalQuestions) || 0);
+    if (mod.section === 'Math') {
+      mathQuestions += qCount;
+      if (Array.isArray(mod.questions)) {
+        sprQuestions += mod.questions.filter(q => q && q.type === 'spr').length;
+      }
+    } else {
+      rwQuestions += qCount;
+    }
+  });
+
+  const scoredTotal = Math.max(0, totals.totalQuestions - totals.pretestCount);
+  const elTotal = document.getElementById('statTotalQuestions');
+  const elScoredLabel = document.getElementById('statScoredLabel');
+  const elTime = document.getElementById('statTotalTime');
+  const elRw = document.getElementById('statRwCount');
+  const elMath = document.getElementById('statMathCount');
+  const elMathLabel = document.getElementById('statMathSprLabel');
+
+  if (elTotal) elTotal.textContent = String(totals.totalQuestions);
+  if (elScoredLabel) elScoredLabel.textContent = `Questions (${scoredTotal} Scored)`;
+  if (elTime) elTime.textContent = formatDurationSummary(totalSecs);
+  if (elRw) elRw.textContent = String(rwQuestions);
+  if (elMath) elMath.textContent = String(mathQuestions);
+  if (elMathLabel) elMathLabel.textContent = `Math \u2022 ${sprQuestions} SPR`;
+}
+
+function renderExamPicker(exams, storage) {
+  const picker = document.getElementById('examPicker');
+  if (!picker) return;
+
+  if (!exams.length) {
+    picker.innerHTML = '<div class="exam-picker-empty">No exams loaded</div>';
+    return;
+  }
+
+  picker.innerHTML = exams
+    .map(exam => {
+      const isActive = exam.id === state.examId;
+      const examModules = Array.isArray(exam.modules) ? exam.modules : [];
+      const examModStates = isActive
+        ? state.modules
+        : buildModuleStatesForExam(exam, storage ? window.ExamStore.loadExamModules(storage, exam.id) : null);
+      const totals = computeExamTotals(exam);
+      const answered = countAnsweredForExam(exam, examModStates);
+      const allCompleted =
+        examModules.length > 0 &&
+        examModules.every(m => Boolean(examModStates[m.id] && examModStates[m.id].completed));
+      const scoreSummary = allCompleted ? computeFullScoreSummary(exam, examModStates) : null;
+
+      return `
+        <button
+          type="button"
+          class="exam-pick-card ${isActive ? 'active' : ''}"
+          data-exam-id="${escapeHtml(exam.id)}"
+          aria-pressed="${isActive}"
+        >
+          <div>
+            <div class="exam-pick-top">
+              <span class="exam-pick-title">${escapeHtml(exam.title)}</span>
+              ${isActive ? '<span class="exam-pick-active-tag">Selected</span>' : ''}
+            </div>
+            <div class="exam-pick-sub">${escapeHtml(exam.subtitle || '')}</div>
+          </div>
+          <div class="exam-pick-meta">
+            <span class="exam-pick-progress">${answered} / ${totals.totalQuestions} answered</span>
+            ${allCompleted ? `<span class="exam-pick-score">Last score: ${scoreSummary.total}</span>` : ''}
+          </div>
+        </button>
+      `;
+    })
+    .join('');
+
+  picker.querySelectorAll('[data-exam-id]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      selectExam(btn.dataset.examId);
+    });
+  });
+}
+
 function renderLobby() {
   const timedToggle = document.getElementById('timedModeToggle');
   timedToggle.checked = state.timedMode;
 
-  const totalAnswered = SAT_MODULES.reduce((acc, m) => {
-    const ms = state.modules[m.id];
-    return acc + Object.values(ms.answers).filter(v => v !== undefined && String(v).trim() !== '').length;
-  }, 0);
-  const overallBadge = document.getElementById('lobbyOverallBadge');
-  if (overallBadge) overallBadge.textContent = `${totalAnswered} / 98 answered`;
+  const exams = getRegisteredExams();
+  const exam = getActiveExam();
+  const modules = getModules();
+  const storage = getStorage();
 
-  const anyProgress = hasAnyProgress();
-  const anyCompleted = SAT_MODULES.some(m => state.modules[m.id].completed);
-  const allCompleted = SAT_MODULES.every(m => state.modules[m.id].completed);
+  renderExamPicker(exams, storage);
+
+  const totals = computeExamTotals(exam);
+  updateLobbySpecifications(exam, totals);
+
+  const totalAnswered = countAnsweredForExam(exam, state.modules);
+  const overallBadge = document.getElementById('lobbyOverallBadge');
+  if (overallBadge) {
+    overallBadge.textContent = exam
+      ? `${exam.title} \u2022 ${totalAnswered} / ${totals.totalQuestions} answered`
+      : '0 / 0 answered';
+  }
 
   const startBtn = document.getElementById('startFullTestBtn');
   const startLabel = startBtn.querySelector('span') || startBtn;
+  const viewScoreBtn = document.getElementById('viewScoreReportLobbyBtn');
+  const resetBtn = document.getElementById('resetAllProgressBtn');
+  const grid = document.getElementById('lobbyModuleGrid');
+
+  if (!exam || !modules.length) {
+    startBtn.disabled = true;
+    startLabel.textContent = 'Start Full Practice Test';
+    viewScoreBtn.classList.add('hidden');
+    resetBtn.classList.add('hidden');
+    grid.innerHTML = '';
+    return;
+  }
+
+  startBtn.disabled = false;
+  const anyProgress = hasAnyProgress(exam, state.modules);
+  const anyCompleted = modules.some(m => Boolean(state.modules[m.id] && state.modules[m.id].completed));
+  const allCompleted = modules.every(m => Boolean(state.modules[m.id] && state.modules[m.id].completed));
+
   if (allCompleted) {
     startLabel.textContent = 'Retake From Module 1';
   } else if (anyProgress) {
@@ -184,14 +459,13 @@ function renderLobby() {
     startLabel.textContent = 'Start Full Practice Test';
   }
 
-  document.getElementById('viewScoreReportLobbyBtn').classList.toggle('hidden', !anyProgress && !anyCompleted);
-  document.getElementById('resetAllProgressBtn').classList.toggle('hidden', !anyProgress);
+  viewScoreBtn.classList.toggle('hidden', !anyProgress && !anyCompleted);
+  resetBtn.classList.toggle('hidden', !anyProgress);
 
-  const grid = document.getElementById('lobbyModuleGrid');
-  grid.innerHTML = SAT_MODULES.map((mod, idx) => {
-    const ms = state.modules[mod.id];
-    const answeredCount = Object.values(ms.answers).filter(v => v !== undefined && String(v).trim() !== '').length;
-    const pct = Math.round((answeredCount / mod.totalQuestions) * 100);
+  grid.innerHTML = modules.map((mod, idx) => {
+    const ms = state.modules[mod.id] || createDefaultModuleState(mod);
+    const answeredCount = countAnsweredInModule(ms);
+    const pct = mod.totalQuestions > 0 ? Math.round((answeredCount / mod.totalQuestions) * 100) : 0;
     const isUpper = mod.moduleNumber === 2;
     const isMath = mod.section === 'Math';
     let statusClass = '';
@@ -240,6 +514,8 @@ function renderLobby() {
 }
 
 function launchModule(modIdx, qIdx = 0) {
+  const modules = getModules();
+  if (!modules.length || modIdx < 0 || modIdx >= modules.length) return;
   state.currentModuleIdx = modIdx;
   state.currentQuestionIdx = qIdx;
   state.inModuleReview = false;
@@ -328,6 +604,7 @@ function startBreakTimer() {
 // ============================================================================
 function renderExamShell() {
   const mod = getCurrentModule();
+  if (!mod) return;
   const isMath = mod.section === 'Math';
 
   document.getElementById('headerModuleTitle').textContent = mod.title;
@@ -853,7 +1130,7 @@ function renderFooterControls() {
     qTriggerText.textContent = `Review Page (${mod.shortTitle})`;
     backBtn.disabled = false;
     backBtn.textContent = 'Back';
-    const isLastModule = state.currentModuleIdx === SAT_MODULES.length - 1;
+    const isLastModule = state.currentModuleIdx === getModules().length - 1;
     nextBtn.textContent = isLastModule ? 'Finish & Score Exam' : 'Next Module';
   } else {
     qTriggerText.textContent = `Question ${state.currentQuestionIdx + 1} of ${mod.totalQuestions}`;
@@ -923,7 +1200,7 @@ function renderModuleReviewPage() {
     <div class="review-module-card">
       <h2 class="review-module-title">Check Your Work</h2>
       <p class="review-module-sub">
-        On test day, you won&rsquo;t be able to move on to the next module until time expires. Here, click any question below to revisit it, or click <strong>${state.currentModuleIdx === SAT_MODULES.length - 1 ? 'Finish &amp; Score Exam' : 'Next Module'}</strong> when ready.
+        On test day, you won&rsquo;t be able to move on to the next module until time expires. Here, click any question below to revisit it, or click <strong>${state.currentModuleIdx === getModules().length - 1 ? 'Finish &amp; Score Exam' : 'Next Module'}</strong> when ready.
       </p>
 
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;padding-bottom:14px;border-bottom:1px solid var(--bb-border-subtle);">
@@ -951,7 +1228,9 @@ function renderModuleReviewPage() {
 }
 
 function completeCurrentModule(autoExpired = false) {
+  const modules = getModules();
   const ms = getCurrentModState();
+  if (!ms) return;
   ms.completed = true;
   saveState();
 
@@ -960,9 +1239,9 @@ function completeCurrentModule(autoExpired = false) {
   }
 
   // After RW Module 2 (idx 1) -> show 10-minute Break before Math Module 1 (idx 2)
-  if (state.currentModuleIdx === 1) {
+  if (state.currentModuleIdx === 1 && modules.length > 2) {
     showView('break');
-  } else if (state.currentModuleIdx < SAT_MODULES.length - 1) {
+  } else if (state.currentModuleIdx < modules.length - 1) {
     launchModule(state.currentModuleIdx + 1, 0);
   } else {
     showView('score');
@@ -1010,22 +1289,27 @@ function computeSectionScaledScore(scoredCorrect, scoredTotal) {
   return Math.min(800, Math.max(200, rawScaled));
 }
 
-function computeFullScoreSummary() {
+function computeFullScoreSummary(exam = getActiveExam(), moduleStates = state.modules) {
   const summary = {
     rw: { scoredCorrect: 0, scoredTotal: 0, pretestCorrect: 0, pretestTotal: 0, domains: {} },
     math: { scoredCorrect: 0, scoredTotal: 0, pretestCorrect: 0, pretestTotal: 0, domains: {} },
     allItems: []
   };
 
-  SAT_MODULES.forEach(mod => {
-    const ms = state.modules[mod.id];
+  const modules = exam && Array.isArray(exam.modules) ? exam.modules : [];
+  const states = moduleStates && typeof moduleStates === 'object' ? moduleStates : {};
+
+  modules.forEach(mod => {
+    const ms = states[mod.id] || createDefaultModuleState(mod);
+    const answers = ms.answers || {};
+    const flaggedMap = ms.flagged || {};
     const bucket = mod.section === 'Math' ? summary.math : summary.rw;
 
-    mod.questions.forEach(q => {
-      const userAns = ms.answers[q.number] ?? '';
+    (mod.questions || []).forEach(q => {
+      const userAns = answers[q.number] ?? '';
       const answered = String(userAns).trim() !== '';
       const correct = answered && isQuestionCorrect(q, userAns);
-      const flagged = Boolean(ms.flagged[q.number]);
+      const flagged = Boolean(flaggedMap[q.number]);
 
       if (q.pretest) {
         bucket.pretestTotal += 1;
@@ -1055,6 +1339,7 @@ function computeFullScoreSummary() {
   summary.rw.scaled = computeSectionScaledScore(summary.rw.scoredCorrect, summary.rw.scoredTotal);
   summary.math.scaled = computeSectionScaledScore(summary.math.scoredCorrect, summary.math.scoredTotal);
   summary.totalScaled = summary.rw.scaled + summary.math.scaled;
+  summary.total = summary.totalScaled;
   return summary;
 }
 
@@ -1062,16 +1347,43 @@ function computeFullScoreSummary() {
 // SCORE REPORT & QUESTION-BY-QUESTION REVIEW UI
 // ============================================================================
 function renderScoreReport() {
-  const s = computeFullScoreSummary();
+  const exam = getActiveExam();
   const main = document.getElementById('scoreMain');
+  const scoreHeaderSubtitle = document.getElementById('scoreHeaderSubtitle');
 
-  const rwPct = Math.round((s.rw.scoredCorrect / s.rw.scoredTotal) * 100);
-  const mathPct = Math.round((s.math.scoredCorrect / s.math.scoredTotal) * 100);
+  if (!exam) {
+    if (scoreHeaderSubtitle) scoreHeaderSubtitle.textContent = 'Score Report & Answer Review';
+    if (main) {
+      main.innerHTML = '<div style="text-align:center;padding:48px;color:var(--bb-muted);">No active exam loaded.</div>';
+    }
+    return;
+  }
+
+  if (scoreHeaderSubtitle) {
+    scoreHeaderSubtitle.textContent = `${exam.title} \u2022 Score Report & Answer Review`;
+  }
+
+  const modules = getModules();
+  const totals = computeExamTotals(exam);
+  const s = computeFullScoreSummary(exam, state.modules);
+
+  const rwPct = s.rw.scoredTotal > 0 ? Math.round((s.rw.scoredCorrect / s.rw.scoredTotal) * 100) : 0;
+  const mathPct = s.math.scoredTotal > 0 ? Math.round((s.math.scoredCorrect / s.math.scoredTotal) * 100) : 0;
+
+  const pretestSummary = modules
+    .map(mod => {
+      const qs = (mod.questions || []).filter(q => q.pretest);
+      if (!qs.length) return null;
+      const prefix = mod.section === 'Math' ? 'Math' : 'RW';
+      return `${prefix} M${mod.moduleNumber} ${qs.map(q => `Q${q.number}`).join(', ')}`;
+    })
+    .filter(Boolean)
+    .join(' \u2022 ');
 
   const buildDomainRows = domainsObj =>
     Object.entries(domainsObj)
       .map(([name, d]) => {
-        const pct = Math.round((d.correct / d.total) * 100);
+        const pct = d.total > 0 ? Math.round((d.correct / d.total) * 100) : 0;
         return `
           <div class="domain-row">
             <div class="domain-row-top">
@@ -1087,6 +1399,10 @@ function renderScoreReport() {
       .join('');
 
   main.innerHTML = `
+    <div class="score-report-header">
+      <h1 class="score-report-heading">${escapeHtml(exam.title)} &bull; Score Report</h1>
+    </div>
+
     <section class="score-hero-grid">
       <div class="score-total-card">
         <div>
@@ -1095,8 +1411,7 @@ function renderScoreReport() {
           <div class="score-scale-note">Scale: 400 &ndash; 1600 (Scored items only)</div>
         </div>
         <div style="margin-top:20px;padding-top:14px;border-top:1px solid rgba(255,255,255,0.16);font-size:0.82rem;color:#cbd5e1;">
-          Unscored Pretest Items: ${s.rw.pretestCorrect + s.math.pretestCorrect}/${s.rw.pretestTotal + s.math.pretestTotal} correct
-          (RW M2 Q3, Q12 &bull; Math M1 Q19, Q21 &bull; Math M2 Q9, Q18)
+          Unscored Pretest Items: ${s.rw.pretestCorrect + s.math.pretestCorrect}/${s.rw.pretestTotal + s.math.pretestTotal} correct${pretestSummary ? ` (${escapeHtml(pretestSummary)})` : ''}
         </div>
       </div>
 
@@ -1149,12 +1464,12 @@ function renderScoreReport() {
     <section class="review-panel">
       <div class="review-filters">
         <div class="filter-pills" id="reviewFilterPills">
-          <button class="filter-pill ${state.reviewFilter === 'all' ? 'active' : ''}" data-filter="all">All (98)</button>
+          <button class="filter-pill ${state.reviewFilter === 'all' ? 'active' : ''}" data-filter="all">All (${totals.totalQuestions})</button>
           <button class="filter-pill ${state.reviewFilter === 'incorrect' ? 'active' : ''}" data-filter="incorrect">Incorrect &amp; Omitted</button>
           <button class="filter-pill ${state.reviewFilter === 'flagged' ? 'active' : ''}" data-filter="flagged">Marked for Review</button>
-          <button class="filter-pill ${state.reviewFilter === 'pretest' ? 'active' : ''}" data-filter="pretest">Pretest Items (6)</button>
-          ${SAT_MODULES.map(
-            m => `<button class="filter-pill ${state.reviewFilter === m.id ? 'active' : ''}" data-filter="${m.id}">${m.shortTitle}</button>`
+          <button class="filter-pill ${state.reviewFilter === 'pretest' ? 'active' : ''}" data-filter="pretest">Pretest Items (${totals.pretestCount})</button>
+          ${modules.map(
+            m => `<button class="filter-pill ${state.reviewFilter === m.id ? 'active' : ''}" data-filter="${escapeHtml(m.id)}">${escapeHtml(m.shortTitle)}</button>`
           ).join('')}
         </div>
       </div>
@@ -1328,8 +1643,10 @@ function bindGlobalEvents() {
   });
 
   document.getElementById('startFullTestBtn').addEventListener('click', () => {
+    const modules = getModules();
+    if (!modules.length) return;
     // Resume first incomplete module, or start Module 1
-    const nextIncomplete = SAT_MODULES.findIndex(m => !state.modules[m.id].completed);
+    const nextIncomplete = modules.findIndex(m => !(state.modules[m.id] && state.modules[m.id].completed));
     launchModule(nextIncomplete === -1 ? 0 : nextIncomplete, 0);
   });
 
@@ -1338,10 +1655,10 @@ function bindGlobalEvents() {
   });
 
   document.getElementById('resetAllProgressBtn').addEventListener('click', () => {
-    if (!confirm('Reset all saved answers, notes, highlights, and timers across all 4 modules?')) return;
-    SAT_MODULES.forEach(mod => {
-      state.modules[mod.id] = createDefaultModuleState(mod);
-    });
+    const exam = getActiveExam();
+    if (!exam) return;
+    if (!confirm(`Reset all saved answers for ${exam.title}?`)) return;
+    state.modules = buildModuleStatesForExam(exam, null);
     saveState();
     renderLobby();
   });
@@ -1439,7 +1756,8 @@ function bindGlobalEvents() {
 
   document.getElementById('scoreExamNowBtn').addEventListener('click', () => {
     closeAllPopovers();
-    getCurrentModState().completed = true;
+    const ms = getCurrentModState();
+    if (ms) ms.completed = true;
     saveState();
     showView('score');
   });
@@ -1558,6 +1876,7 @@ function bindGlobalEvents() {
 
     const mod = getCurrentModule();
     const ms = getCurrentModState();
+    if (!mod || !ms) return;
     const q = mod.questions[state.currentQuestionIdx];
 
     if (e.key === 'ArrowRight') {
