@@ -670,6 +670,10 @@ function renderActiveQuestion() {
   const mod = getCurrentModule();
   const ms = getCurrentModState();
   const q = mod.questions[state.currentQuestionIdx];
+  const currentTeacherKey = getCurrentTeacherKey(q);
+  if (state.teacherPanelKey && state.teacherPanelKey !== currentTeacherKey) {
+    state.teacherPanelKey = null;
+  }
 
   document.getElementById('moduleReviewScreen').classList.add('hidden');
   const ws = document.getElementById('examWorkspace');
@@ -1268,7 +1272,10 @@ function bindQuestionInteractions(q, ms) {
     if (playbookBtn) {
       playbookBtn.addEventListener('click', () => {
         const overlay = document.getElementById('teacherPlaybookOverlay');
-        if (overlay) overlay.classList.remove('hidden');
+        if (overlay) {
+          overlay.classList.remove('hidden');
+          document.getElementById('closeTeacherPlaybookBtn')?.focus();
+        }
       });
     }
   };
@@ -1489,6 +1496,7 @@ function renderQuestionMapGrid(containerEl) {
 // CHECK YOUR WORK (END OF MODULE REVIEW PAGE)
 // ============================================================================
 function renderModuleReviewPage() {
+  state.teacherPanelKey = null;
   const mod = getCurrentModule();
   const ms = getCurrentModState();
 
@@ -2229,6 +2237,7 @@ function bindGlobalEvents() {
       const playbookOverlay = document.getElementById('teacherPlaybookOverlay');
       if (playbookOverlay && !playbookOverlay.classList.contains('hidden')) {
         playbookOverlay.classList.add('hidden');
+        document.getElementById('openTeacherPlaybookBtn')?.focus();
         return;
       }
       const reviewOverlay = document.getElementById('reviewDetailOverlay');
@@ -2242,6 +2251,8 @@ function bindGlobalEvents() {
 
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     if (state.view !== 'exam' || state.inModuleReview) return;
+    const playbookOverlay = document.getElementById('teacherPlaybookOverlay');
+    if (playbookOverlay && !playbookOverlay.classList.contains('hidden')) return;
     const active = document.activeElement;
     const tag = active?.tagName;
     if (tag === 'INPUT' || tag === 'TEXTAREA' || active?.isContentEditable || active?.closest('#calcModal')) return;
