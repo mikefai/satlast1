@@ -274,7 +274,7 @@ const rwM1 = {
       passage: `Archival records from fourteenth-century Venetian glassblowing guilds show that apprentices who signed formal multiyear contracts earned 28 percent higher daily wages five years after entering the trade than journeymen who joined workshops informally without contracts. Historians initially attributed this gap to superior technical instruction reserved for contracted youths. Yet a 2023 examination of Venice's notarial tax rolls found that guild masters systematically required nonrefundable family surety deposits before signing apprenticeship contracts, and that contracted apprentices who dropped out early due to illness still earned higher subsequent wages than informal entrants. These findings suggest that ______`,
       stem: `Which choice most logically completes the text?`,
       choices: [
-        { label: 'A', html: 'the wage advantage of contracted apprentices may partly reflect pre-existing family wealth and social connections rather than technical training gained during apprenticeship.' },
+        { label: 'A', html: 'the wage advantage of contracted apprentices may partly reflect pre-existing family wealth or background rather than technical training gained during apprenticeship.' },
         { label: 'B', html: 'guild masters deliberately withheld glassblowing instruction from contracted apprentices whose families could not afford nonrefundable surety deposits.' },
         { label: 'C', html: 'journeymen who entered workshops informally generally mastered glassblowing techniques faster than apprentices bound by multiyear contracts.' },
         { label: 'D', html: 'Venetian notarial tax rolls underestimated the daily wages earned by informal journeymen who lacked family surety deposits.' }
@@ -433,7 +433,7 @@ const rwM1 = {
       difficulty: 'Hard',
       type: 'mc',
       pretest: false,
-      passage: `Eighteenth-century mariners routinely found that delicate pendulum clocks lost minutes within days when exposed to salt spray, pitch, and shifting deck temperatures. ______ clockmaker John Harrison constructed his H4 marine watch using temperature-compensated balances and diamond bearings, keeping time within five seconds across an eighty-one-day voyage to Jamaica.`,
+      passage: `Eighteenth-century mariners routinely found that delicate pendulum clocks lost minutes within days when exposed to salt spray, pitch, and shifting deck temperatures. ______ clockmaker John Harrison's H4 marine watch—built with temperature-compensated balances and diamond bearings—kept time within five seconds across an eighty-one-day voyage to Jamaica.`,
       stem: `Which choice completes the text with the most logical transition?`,
       choices: [
         { label: 'A', html: 'For example,' },
@@ -789,10 +789,10 @@ const rwM2 = {
         { label: 'A', html: 'Bilingual students outperformed monolingual students by 18 percentage points in both the quiet room (82% vs. 64%) and the noisy room (79% vs. 61%).' },
         { label: 'B', html: 'Within the noisy room condition, bilingual students achieved an accuracy rate of 79 percent on ambiguous reference tasks.' },
         { label: 'C', html: 'Monolingual students scored slightly higher in the quiet room (64%) than they did in the noisy room (61%).' },
-        { label: 'D', html: 'Across both language backgrounds, accuracy declined by 3 percentage points when moving from the quiet room to the noisy room.' }
+        { label: 'D', html: 'Bilingual students achieved 82 percent accuracy in the quiet room compared with 79 percent in the noisy room.' }
       ],
       key: 'A',
-      explanation: `Hardening move: interaction-test trap. Choices B, C, and D all state true figures from the table, yet none test the predicted interaction (equal in quiet, gap only in noise). Choice A compares both language groups across both conditions, showing the exact same 18-point advantage in quiet rooms as in noisy rooms—directly falsifying both halves of the hypothesis.`
+      explanation: `Hardening move: comparative-interaction trap. Choices B, C, and D all cite true figures from the table, yet each isolates only a single language group and therefore cannot refute a comparative hypothesis about how bilinguals perform relative to monolinguals across conditions. Only Choice A compares both groups in both rooms, showing the same 18-point advantage in quiet rooms as in noisy rooms and directly falsifying the hypothesis.`
     },
     {
       number: 12,
