@@ -76,7 +76,7 @@ test('draft exams fail without allowDraft, partially validate with it', () => {
 });
 
 test('real data on disk passes', () => {
-  assert.deepStrictEqual(validateExams(loadExamsFromDisk(path.join(__dirname, '..')), { allowDraft: true }), []);
+  assert.deepStrictEqual(validateExams(loadExamsFromDisk(path.join(__dirname, '..'))), []);
 });
 
 test('wrong module order fails', () => {
@@ -244,7 +244,7 @@ test('loadExamsFromDisk loads part files before top-level exam files and enforce
 });
 
 test('CLI prints OK summary and exits 0 on valid disk data', () => {
-  const out = execFileSync(process.execPath, [path.join(__dirname, '..', 'tools', 'validate-exams.js'), '--allow-draft'], {
+  const out = execFileSync(process.execPath, [path.join(__dirname, '..', 'tools', 'validate-exams.js')], {
     encoding: 'utf8'
   });
   assert.match(out.trim(), /^OK: \d+ exams, \d+ questions$/);
