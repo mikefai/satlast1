@@ -1,3 +1,4 @@
+(function () {
 // Complete Digital SAT Bluebook Exam Data — OFFICIAL BAND-7 HARD MOCK
 // Calibrated directly to College Board SAT Question Bank Hard-Tier mechanics
 // 4 Modules • 98 Questions Total (54 Reading & Writing, 44 Math)
@@ -1950,4 +1951,10 @@ const MATH_MODULES = [
   }
 ];
 
-const SAT_MODULES = [...RW_MODULES, ...MATH_MODULES];
+registerExam({
+  id: 'exam-1',
+  title: 'Practice Test 1',
+  subtitle: 'Band 7 Q-Bank Calibrated Form',
+  modules: [...RW_MODULES, ...MATH_MODULES]
+});
+})();

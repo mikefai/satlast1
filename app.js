@@ -2,6 +2,8 @@
 // Handles navigation, timer, highlights/notes, option eliminator, SPR validation,
 // persistence, scaled scoring (400-1600), and question-by-question review.
 
+const SAT_MODULES = window.SAT_EXAMS[0].modules;
+
 const STORAGE_KEY = 'bluebook_sat_exam_state_v4_math_refined';
 
 const state = {
