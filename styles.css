@@ -1296,6 +1296,254 @@ button, input, textarea {
   border-color: var(--bb-navy);
 }
 
+.q-header-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Almost-secret Teacher button on Math questions */
+.teacher-secret-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 3px 8px;
+  border-radius: 5px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: #94a3b8;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  opacity: 0.24;
+  transition: opacity 0.18s ease, background 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+}
+
+.teacher-secret-btn:hover,
+.teacher-secret-btn:focus-visible {
+  opacity: 1;
+  color: var(--bb-navy);
+  background: #ffffff;
+  border-color: #cbd5e1;
+}
+
+.teacher-secret-btn:focus-visible {
+  outline: 2px solid var(--bb-blue);
+  outline-offset: 2px;
+}
+
+.teacher-secret-btn.active {
+  opacity: 1;
+  background: #eef2ff;
+  color: var(--bb-navy);
+  border-color: #93c5fd;
+}
+
+/* Inline Teacher Walkthrough Panel */
+.teacher-solution-panel {
+  margin-top: 22px;
+  border: 1px solid var(--bb-border-subtle);
+  border-left: 4px solid var(--bb-navy);
+  border-radius: 10px;
+  background: #f8fafc;
+  padding: 16px 18px;
+  box-shadow: var(--bb-shadow-xs);
+}
+
+.teacher-panel-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding-bottom: 11px;
+  margin-bottom: 12px;
+  border-bottom: 1px solid var(--bb-border-subtle);
+}
+
+.teacher-panel-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.teacher-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--bb-navy);
+  color: #ffffff;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.teacher-tool-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  background: #e0f2fe;
+  color: #0369a1;
+  border: 1px solid #bae6fd;
+}
+
+.teacher-skill-label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--bb-muted);
+}
+
+.teacher-playbook-trigger {
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  color: var(--bb-navy);
+  font-size: 0.76rem;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background 0.14s ease, border-color 0.14s ease;
+}
+
+.teacher-playbook-trigger:hover {
+  background: #eff6ff;
+  border-color: var(--bb-blue);
+  color: var(--bb-blue);
+}
+
+.teacher-answer-row {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 10px 13px;
+  border-radius: 8px;
+  background: var(--bb-green-soft);
+  border: 1px solid rgba(21, 128, 61, 0.28);
+  margin-bottom: 12px;
+  font-size: 0.92rem;
+  color: var(--bb-ink);
+}
+
+.teacher-answer-label {
+  font-size: 0.74rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--bb-green);
+}
+
+.teacher-answer-key {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 0.98rem;
+  color: var(--bb-green);
+}
+
+.teacher-answer-alt {
+  font-size: 0.82rem;
+  color: var(--bb-ink-secondary);
+}
+
+.teacher-block {
+  margin-top: 10px;
+  font-size: 0.9rem;
+  line-height: 1.62;
+  color: var(--bb-ink-secondary);
+}
+
+.teacher-block-title {
+  font-size: 0.76rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--bb-navy);
+  margin-bottom: 4px;
+}
+
+/* Teacher Math Playbook Modal */
+.teacher-playbook-modal {
+  max-width: 860px;
+}
+
+.teacher-playbook-body {
+  padding: 20px 24px 26px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  color: var(--bb-ink);
+  font-size: 0.9rem;
+  line-height: 1.58;
+}
+
+.playbook-section h3 {
+  margin: 0 0 8px;
+  font-size: 0.98rem;
+  color: var(--bb-navy);
+}
+
+.playbook-list {
+  margin: 0;
+  padding-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.playbook-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.playbook-card {
+  background: #f8fafc;
+  border: 1px solid var(--bb-border-subtle);
+  border-radius: 10px;
+  padding: 13px 15px;
+}
+
+.playbook-card h4 {
+  margin: 0 0 7px;
+  font-size: 0.88rem;
+  color: var(--bb-navy);
+}
+
+.playbook-card ul {
+  margin: 0;
+  padding-left: 17px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 0.84rem;
+  color: var(--bb-ink-secondary);
+}
+
+@media (max-width: 720px) {
+  .playbook-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+body.high-contrast .teacher-secret-btn {
+  color: #475569;
+  opacity: 0.35;
+}
+
+body.high-contrast .teacher-solution-panel,
+body.high-contrast .playbook-card {
+  background: #ffffff;
+  border-color: #000000;
+}
+
 /* Question Stem */
 .q-stem {
   font-size: 1.02rem;

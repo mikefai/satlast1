@@ -546,6 +546,114 @@
   </div>
 
   <!-- ======================================================================
+       TEACHER MATH PLAYBOOK OVERLAY (Band-7 Core Approaches & Desmos Matrix)
+       ====================================================================== -->
+  <div id="teacherPlaybookOverlay" class="review-detail-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="teacherPlaybookTitle">
+    <div class="review-detail-modal teacher-playbook-modal">
+      <div class="review-detail-header">
+        <div id="teacherPlaybookTitle" style="font-weight:700;font-size:0.96rem;">Teacher Math Playbook &bull; Band-7 Core Approaches</div>
+        <button id="closeTeacherPlaybookBtn" class="modal-icon-btn modal-close-btn" type="button" aria-label="Close Math Playbook">&times;</button>
+      </div>
+      <div class="teacher-playbook-body">
+        <section class="playbook-section">
+          <h3>The 4-Step Band-7 Solving Method</h3>
+          <ol class="playbook-list">
+            <li><strong>Underline the exact target first:</strong> check whether the stem asks for <span class="math"><i>x</i></span>, <span class="math"><i>x</i> + <i>y</i></span>, <span class="math">2<i>k</i> &minus; 1</span>, sum of solutions, greatest integer, or radius vs. diameter.</li>
+            <li><strong>Pick Algebra vs. Desmos in 10 seconds:</strong> graph explicit intersections/regressions; use algebra for 2-parameter no-solution systems, Vieta root sums, completing the square, and boundary inequalities.</li>
+            <li><strong>Exploit structure before expanding:</strong> look for substitution (<span class="math"><i>u</i> = <i>x</i> &minus; 3</span>), coefficient matching, vertex symmetry (<span class="math"><i>h</i> = (<i>r</i><sub>1</sub> + <i>r</i><sub>2</sub>)/2</span>), and scaling ratios (<span class="math"><i>k</i>, <i>k</i><sup>2</sup>, <i>k</i><sup>3</sup></span>).</li>
+            <li><strong>Run the 5-second trap check:</strong> verify denominators &ne; 0, even radicals &ge; 0, sign constraints (<span class="math"><i>p</i> &lt; 0</span>), strict &lt; vs. &le; integers, and Bluebook SPR character limits (max 5 positive / 6 negative).</li>
+          </ol>
+        </section>
+
+        <section class="playbook-section">
+          <h3>Desmos vs. Algebra Decision Matrix</h3>
+          <div class="sat-table-wrap" style="margin:8px 0 0;">
+            <table class="sat-table">
+              <thead>
+                <tr>
+                  <th>Question Archetype</th>
+                  <th>Best Tool</th>
+                  <th>Exact Technique</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Explicit system or concrete graph intersection</td>
+                  <td><strong>Desmos</strong></td>
+                  <td>Type both equations verbatim and click the intersection point(s).</td>
+                </tr>
+                <tr>
+                  <td>Table regression (linear / quadratic / exponential)</td>
+                  <td><strong>Desmos</strong></td>
+                  <td>Enter table <span class="math">(<i>x</i><sub>1</sub>, <i>y</i><sub>1</sub>)</span> and run <span class="math"><i>y</i><sub>1</sub> ~ <i>mx</i><sub>1</sub> + <i>b</i></span> or vertex regression.</td>
+                </tr>
+                <tr>
+                  <td>Single-parameter tangency (<span class="math"><i>k</i></span> slider)</td>
+                  <td><strong>Hybrid</strong></td>
+                  <td>Visualize with a slider in Desmos, then confirm exact rational value via <span class="math">&Delta; = 0</span>.</td>
+                </tr>
+                <tr>
+                  <td>No-solution / infinite-solution 2-parameter systems</td>
+                  <td><strong>Algebra</strong></td>
+                  <td>Match ratios: <span class="math"><i>A</i><sub>1</sub>/<i>A</i><sub>2</sub> = <i>B</i><sub>1</sub>/<i>B</i><sub>2</sub> &ne; <i>C</i><sub>1</sub>/<i>C</i><sub>2</sub></span> (none) or <span class="math">= <i>C</i><sub>1</sub>/<i>C</i><sub>2</sub></span> (infinite).</td>
+                </tr>
+                <tr>
+                  <td>Sum / product of roots or vertex symmetry</td>
+                  <td><strong>Algebra</strong></td>
+                  <td>Vieta: <span class="math"><i>r</i><sub>1</sub> + <i>r</i><sub>2</sub> = &minus;<i>b</i>/<i>a</i></span>, <span class="math"><i>r</i><sub>1</sub><i>r</i><sub>2</sub> = <i>c</i>/<i>a</i></span>, axis <span class="math"><i>x</i> = &minus;<i>b</i>/(2<i>a</i>)</span>.</td>
+                </tr>
+                <tr>
+                  <td>Circles with unknown <span class="math"><i>k</i></span> or radical terms</td>
+                  <td><strong>Algebra</strong></td>
+                  <td>Complete the square into <span class="math">(<i>x</i> &minus; <i>h</i>)<sup>2</sup> + (<i>y</i> &minus; <i>k</i>)<sup>2</sup> = <i>r</i><sup>2</sup></span> (remember RHS is <span class="math"><i>r</i><sup>2</sup></span>).</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="playbook-grid">
+          <div class="playbook-card">
+            <h4>Algebra (~35%)</h4>
+            <ul>
+              <li>Perpendicular slopes multiply to <span class="math">&minus;1</span>; shifting <span class="math"><i>f</i>(<i>x</i> + <i>h</i>) + <i>k</i></span> moves <span class="math">(<i>x</i>, <i>y</i>) &rarr; (<i>x</i> &minus; <i>h</i>, <i>y</i> + <i>k</i>)</span>.</li>
+              <li>Combine equations directly toward the target expression (<span class="math"><i>x</i> + <i>y</i></span>, <span class="math">3<i>x</i> &minus; 2<i>y</i></span>) instead of solving separately.</li>
+              <li>Split <span class="math">|<i>u</i>| &lt; <i>c</i></span> into <span class="math">&minus;<i>c</i> &lt; <i>u</i> &lt; <i>c</i></span>; split <span class="math">|<i>u</i>| &gt; <i>c</i></span> into outer rays.</li>
+            </ul>
+          </div>
+          <div class="playbook-card">
+            <h4>Advanced Math (~35%)</h4>
+            <ul>
+              <li>Discriminant <span class="math">&Delta; = <i>b</i><sup>2</sup> &minus; 4<i>ac</i></span>: &gt; 0 (2 real), = 0 (1 / tangent), &lt; 0 (0 real).</li>
+              <li>Remainder Theorem: dividing <span class="math"><i>P</i>(<i>x</i>)</span> by <span class="math">(<i>x</i> &minus; <i>c</i>)</span> leaves remainder <span class="math"><i>P</i>(<i>c</i>)</span>.</li>
+              <li>Always back-substitute into radical &amp; rational equations to reject extraneous roots.</li>
+              <li>In <span class="math"><i>a</i>&middot;<i>b</i><sup><i>t</i>/<i>k</i></sup> + <i>c</i></span>, <span class="math"><i>y</i> = <i>c</i></span> is the asymptote and <span class="math"><i>b</i></span> multiplies every <span class="math"><i>k</i></span> units.</li>
+            </ul>
+          </div>
+          <div class="playbook-card">
+            <h4>Problem-Solving &amp; Data (~15%)</h4>
+            <ul>
+              <li>Convert means to totals immediately (<span class="math">Sum = Mean &times; <i>n</i></span>).</li>
+              <li>Adding <span class="math">+<i>c</i></span> shifts mean/median by <span class="math">+<i>c</i></span> with <strong>zero</strong> change to SD or range; multiplying by <span class="math"><i>k</i></span> scales all by <span class="math">|<i>k</i>|</span>.</li>
+              <li>Conditional probability: the &ldquo;given&rdquo; group is your denominator.</li>
+              <li>Random <em>selection</em> &rarr; generalize; random <em>assignment</em> &rarr; causation.</li>
+            </ul>
+          </div>
+          <div class="playbook-card">
+            <h4>Geometry &amp; Trig (~15%)</h4>
+            <ul>
+              <li>Complementary angles (<span class="math"><i>A</i> + <i>B</i> = 90&deg;</span>): <span class="math">sin <i>A</i> = cos <i>B</i></span> and <span class="math">tan <i>A</i> = 1/tan <i>B</i></span>.</li>
+              <li>Scaling linear length by <span class="math"><i>k</i></span> scales area by <span class="math"><i>k</i><sup>2</sup></span> and volume by <span class="math"><i>k</i><sup>3</sup></span>.</li>
+              <li>Arc length <span class="math"><i>s</i> = <i>r</i>&theta;</span>, sector area <span class="math"><i>A</i> = &frac12;<i>r</i><sup>2</sup>&theta;</span> (radians).</li>
+              <li>Ignore extraneous numbers on &ldquo;not drawn to scale&rdquo; triangles; match equal angles first.</li>
+            </ul>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================
        QUESTION REVIEW DETAIL OVERLAY (From Score Report)
        ====================================================================== -->
   <div id="reviewDetailOverlay" class="review-detail-overlay hidden" role="dialog" aria-modal="true">

@@ -12,6 +12,7 @@ const state = {
   timerHidden: false,
   highlightMode: false,
   eliminatorMode: false,
+  teacherPanelKey: null,
   largeFont: false,
   highContrast: false,
   leftPanePercent: 50,
@@ -229,6 +230,7 @@ function selectExam(examId) {
   state.currentModuleIdx = 0;
   state.currentQuestionIdx = 0;
   state.inModuleReview = false;
+  state.teacherPanelKey = null;
   state.reviewFilter = 'all';
   state.reviewFilteredList = [];
   state.reviewActiveIdx = 0;
@@ -327,6 +329,8 @@ function closeAllPopovers() {
 function closeFloatingModals() {
   document.getElementById('calcModal').classList.add('hidden');
   document.getElementById('refModal').classList.add('hidden');
+  const playbookOverlay = document.getElementById('teacherPlaybookOverlay');
+  if (playbookOverlay) playbookOverlay.classList.add('hidden');
   document.getElementById('toolCalcBtn').classList.remove('active');
   document.getElementById('toolRefBtn').classList.remove('active');
   if (window.bluebookCalc) window.bluebookCalc.onClose();
@@ -554,6 +558,7 @@ function launchModule(modIdx, qIdx = 0) {
   state.inModuleReview = false;
   state.highlightMode = false;
   state.eliminatorMode = false;
+  state.teacherPanelKey = null;
   const modState = getCurrentModState();
   modState.started = true;
   if (modState.timeRemaining <= 0) {
@@ -864,10 +869,212 @@ function buildSprDirectionsHtml() {
   `;
 }
 
+function getCurrentTeacherKey(q) {
+  const mod = getCurrentModule();
+  if (!mod || !q) return null;
+  return `${state.examId || ''}:${mod.id}:${q.number}`;
+}
+
+function getMathApproachInfo(q) {
+  const skill = String(q.skill || '').toLowerCase();
+  const domain = String(q.domain || '');
+  const stemText = String(q.stem || '').replace(/<[^>]*>/g, ' ').toLowerCase();
+
+  if (skill.includes('no solution') || skill.includes('infinitely many') || stemText.includes('no solution') || stemText.includes('infinitely many')) {
+    return {
+      tool: 'Best with: Algebra',
+      approach: 'Align both equations in standard form (Ax + By = C) or slope-intercept form. Match variable ratios (A₁/A₂ = B₁/B₂), then enforce C₁/C₂ ≠ A₁/A₂ for no solution or C₁/C₂ = A₁/A₂ for infinitely many solutions.'
+    };
+  }
+  if (skill.includes('perpendicular') || stemText.includes('perpendicular to the line')) {
+    return {
+      tool: 'Best with: Algebra',
+      approach: 'Rewrite the given line in slope-intercept form y = mx + b, take the negative reciprocal slope −1/m for the perpendicular line, and apply the slope formula or point-slope form.'
+    };
+  }
+  if (skill.includes('average speed') || skill.includes('literal equation')) {
+    return {
+      tool: 'Best with: Algebra',
+      approach: 'Start from the exact governing formula (e.g., Average Speed = Total Distance / Total Time, never the arithmetic mean of speeds), express every piece in the given variables, and simplify.'
+    };
+  }
+  if (skill.includes('rational exponent') || (skill.includes('exponent') && skill.includes('radical'))) {
+    return {
+      tool: 'Best with: Algebra',
+      approach: 'Convert every root and power into fractional exponents (ⁿ√(x^m) = x^(m/n)), combine using exponent laws, then translate back to the form shown in the choices.'
+    };
+  }
+  if (skill.includes('discriminant') || stemText.includes('no real solution') || stemText.includes('exactly one real solution') || stemText.includes('two distinct real')) {
+    return {
+      tool: 'Best with: Hybrid (Algebra + Desmos)',
+      approach: 'Rewrite in standard quadratic form ax² + bx + c = 0 and apply the discriminant Δ = b² − 4ac: Δ > 0 gives 2 real roots, Δ = 0 gives 1 real root (tangency), and Δ < 0 gives no real roots.'
+    };
+  }
+  if (skill.includes('vieta') || (skill.includes('sum') && skill.includes('root')) || (skill.includes('product') && skill.includes('solution')) || stemText.includes('sum of the solutions') || stemText.includes('product of the solutions')) {
+    return {
+      tool: 'Best with: Algebra',
+      approach: 'Avoid computing messy radical roots directly. Rewrite as ax² + bx + c = 0 and use Vieta’s formulas: sum of roots r₁ + r₂ = −b/a, product r₁·r₂ = c/a, and axis of symmetry x = −b/(2a).'
+    };
+  }
+  if (domain === 'Geometry and Trigonometry' && (skill.includes('circle') || stemText.includes('circle in the xy-plane') || stemText.includes('radius of the circle') || stemText.includes('tangent to'))) {
+    return {
+      tool: 'Best with: Algebra',
+      approach: 'Group x and y terms and complete the square into (x − h)² + (y − k)² = r² (divide by any leading coefficient first). Remember the right-hand side equals r², not r.'
+    };
+  }
+  if (skill.includes('extraneous') || skill.includes('radical equation') || skill.includes('rational equation')) {
+    return {
+      tool: 'Best with: Hybrid (Algebra + Desmos)',
+      approach: 'Clear denominators or isolate the radical and square both sides, then always plug every candidate back into the original equation to reject extraneous roots or zero-denominator values.'
+    };
+  }
+  if (skill.includes('equivalent') || (skill.includes('polynomial') && (skill.includes('identity') || skill.includes('coefficient') || skill.includes('factor') || skill.includes('remainder')))) {
+    return {
+      tool: 'Best with: Algebra',
+      approach: 'Use coefficient matching (expand and equate like powers of x) or strategic substitution (plug in x = 0, 1, −1, or apply the Remainder Theorem P(c) = remainder).'
+    };
+  }
+  if (skill.includes('exponential') || skill.includes('compound') || skill.includes('decay') || skill.includes('asymptote')) {
+    return {
+      tool: 'Best with: Hybrid (Algebra + Desmos)',
+      approach: 'Identify the base model y = a·b^(t/k) + c: y = c is the horizontal asymptote, a + c is the y-intercept at t = 0, and b is the growth/decay factor every k units of time.'
+    };
+  }
+  if (domain === 'Geometry and Trigonometry' && (skill.includes('trig') || /\b(sin|cos|tan)\b/.test(stemText))) {
+    return {
+      tool: 'Best with: Algebra / Trig',
+      approach: 'Label opposite, adjacent, and hypotenuse relative to the reference angle, and check for the complementary-angle identity sin(θ) = cos(90° − θ) or special right triangles (30-60-90, 45-45-90).'
+    };
+  }
+  if (domain === 'Geometry and Trigonometry' && (skill.includes('similar') || skill.includes('congruen') || skill.includes('triangle') || skill.includes('bow-tie'))) {
+    return {
+      tool: 'Best with: Geometry',
+      approach: 'Match corresponding vertices by equal angles (vertical, alternate interior, or right angles) before writing side ratios; ignore extraneous measurements not needed for the ratio.'
+    };
+  }
+  if (domain === 'Geometry and Trigonometry' && (skill.includes('volume') || skill.includes('surface area') || skill.includes('pyramid') || skill.includes('cone') || skill.includes('cylinder') || skill.includes('frustum') || skill.includes('prism') || skill.includes('sphere'))) {
+    return {
+      tool: 'Best with: Geometry',
+      approach: 'Write the exact 3D formula first, link height/slant height/radius with the Pythagorean theorem if needed, and apply scaling rules: length × k → area × k², volume × k³.'
+    };
+  }
+  if (skill.includes('margin of error') || skill.includes('confidence interval')) {
+    return {
+      tool: 'Best with: Conceptual Data',
+      approach: 'Form the plausible population interval as sample estimate ± margin of error. A confidence interval applies to the true population parameter, not individual subjects or guaranteed future samples.'
+    };
+  }
+  if (skill.includes('standard deviation') || skill.includes('mean') || skill.includes('median') || skill.includes('data')) {
+    return {
+      tool: 'Best with: Algebra / Data',
+      approach: 'Use Sum = Mean × Count to convert averages into exact sums. Adding +c shifts mean/median by +c without changing standard deviation; multiplying by k scales both by |k|.'
+    };
+  }
+  if (skill.includes('probability') || skill.includes('two-way') || skill.includes('conditional')) {
+    return {
+      tool: 'Best with: Table Filtering',
+      approach: 'Read the conditioning phrase (“given that…”, “from those that…”) first—that phrase defines your denominator; the numerator is the intersection inside that restricted group.'
+    };
+  }
+  if (skill.includes('sampling') || skill.includes('inference') || skill.includes('study')) {
+    return {
+      tool: 'Best with: Study Design',
+      approach: 'Check two rules: random selection allows generalizing to the sampled population; random assignment to treatment/control is required to establish cause and effect.'
+    };
+  }
+  if (skill.includes('percent') || skill.includes('rate') || skill.includes('ratio') || skill.includes('unit') || skill.includes('scaling')) {
+    return {
+      tool: 'Best with: Algebra',
+      approach: 'Express successive percent changes multiplicatively ((1 + r/100)(1 − s/100)) rather than adding percentages, and cancel units explicitly when converting area (u²) or volume (u³).'
+    };
+  }
+  if (skill.includes('quadratic') || skill.includes('parabola') || skill.includes('vertex')) {
+    return {
+      tool: 'Best with: Hybrid (Algebra + Desmos)',
+      approach: 'Use vertex form f(x) = a(x − h)² + k for extrema or factored form a(x − r₁)(x − r₂) with vertex halfway at h = (r₁ + r₂)/2. Check the sign of a for minimum vs. maximum.'
+    };
+  }
+  if (skill.includes('absolute value') || skill.includes('inequalit')) {
+    return {
+      tool: 'Best with: Algebra',
+      approach: 'Split |u| < c into −c < u < c and |u| > c into outer rays, or add linear inequalities directly toward the target expression (x + y). Always check strict (<) vs. inclusive (≤) integer bounds.'
+    };
+  }
+  if (domain === 'Algebra') {
+    return {
+      tool: 'Best with: Algebra / Desmos',
+      approach: 'Translate the constraints into linear equations or inequalities, isolate the target expression directly when possible, and verify units and domain endpoints.'
+    };
+  }
+  if (domain === 'Advanced Math') {
+    return {
+      tool: 'Best with: Hybrid (Algebra + Desmos)',
+      approach: 'Look for algebraic structure (factoring, substitution, symmetry, or function composition) before expanding, and check domain restrictions on every final value.'
+    };
+  }
+  if (domain === 'Problem-Solving and Data Analysis') {
+    return {
+      tool: 'Best with: Data / Desmos',
+      approach: 'Anchor on exact definitions (weighted sums, multiplicative factors, restricted denominators, or regression slope/intercept meaning) and confirm what quantity the stem asks for.'
+    };
+  }
+  return {
+    tool: 'Best with: Geometry / Desmos',
+    approach: 'Annotate all given lengths, angles, and coordinates, identify hidden right or similar triangles, and double-check whether the stem asks for a side, perimeter, area, angle, or ratio.'
+  };
+}
+
+function buildTeacherSolutionPanelHtml(q) {
+  const info = getMathApproachInfo(q);
+  let answerHtml = '';
+  if (q.type === 'mc' && Array.isArray(q.choices)) {
+    const ch = q.choices.find(c => c.label === q.key);
+    answerHtml = `
+      <span class="teacher-answer-label">Correct Answer</span>
+      <span class="teacher-answer-key">${escapeHtml(q.key)}</span>
+      ${ch ? `<span class="teacher-answer-alt">(${ch.html})</span>` : ''}
+    `;
+  } else {
+    const alts = Array.isArray(q.acceptedAnswers)
+      ? [...new Set(q.acceptedAnswers)].filter(a => a !== q.key)
+      : [];
+    answerHtml = `
+      <span class="teacher-answer-label">Correct Answer (SPR)</span>
+      <span class="teacher-answer-key">${escapeHtml(q.key)}</span>
+      ${alts.length ? `<span class="teacher-answer-alt">Also accepted: ${alts.map(a => `<code>${escapeHtml(a)}</code>`).join(', ')}</span>` : ''}
+    `;
+  }
+
+  return `
+    <aside id="teacherSolutionPanel" class="teacher-solution-panel" aria-label="Teacher solution and approach">
+      <div class="teacher-panel-top">
+        <div class="teacher-panel-meta">
+          <span class="teacher-tag">Teacher</span>
+          <span class="teacher-tool-pill">${escapeHtml(info.tool)}</span>
+          <span class="teacher-skill-label">${escapeHtml(q.domain)} &bull; ${escapeHtml(q.skill)}</span>
+        </div>
+        <button type="button" id="openTeacherPlaybookBtn" class="teacher-playbook-trigger">Band-7 Playbook</button>
+      </div>
+      <div class="teacher-answer-row">${answerHtml}</div>
+      <div class="teacher-block">
+        <div class="teacher-block-title">Correct Approach</div>
+        <div>${escapeHtml(info.approach)}</div>
+      </div>
+      <div class="teacher-block">
+        <div class="teacher-block-title">Step-by-Step Solution</div>
+        <div>${q.explanation}</div>
+      </div>
+    </aside>
+  `;
+}
+
 function buildQuestionCardHtml(q, ms) {
+  const mod = getCurrentModule();
+  const isMath = Boolean(mod && mod.section === 'Math');
   const isFlagged = Boolean(ms.flagged[q.number]);
   const selectedAns = ms.answers[q.number] ?? '';
   const eliminatedMap = ms.eliminated[q.number] || {};
+  const isTeacherOpen = isMath && state.teacherPanelKey === getCurrentTeacherKey(q);
 
   const bookmarkIcon = `
     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -940,14 +1147,22 @@ function buildQuestionCardHtml(q, ms) {
           <span>${isFlagged ? 'Marked for Review' : 'Mark for Review'}</span>
         </button>
       </div>
-      ${
-        q.type === 'mc'
-          ? `<button type="button" id="abcToggleBtn" class="abc-toggle-btn ${state.eliminatorMode ? 'active' : ''}" title="Toggle answer choice eliminator">ABC</button>`
-          : ''
-      }
+      <div class="q-header-right">
+        ${
+          isMath
+            ? `<button type="button" id="teacherToggleBtn" class="teacher-secret-btn ${isTeacherOpen ? 'active' : ''}" aria-expanded="${isTeacherOpen}" aria-controls="teacherPanelHost" title="Teacher solution and approach">Teacher</button>`
+            : ''
+        }
+        ${
+          q.type === 'mc'
+            ? `<button type="button" id="abcToggleBtn" class="abc-toggle-btn ${state.eliminatorMode ? 'active' : ''}" title="Toggle answer choice eliminator">ABC</button>`
+            : ''
+        }
+      </div>
     </div>
     <div class="q-stem">${q.stem}</div>
     ${answerBlock}
+    ${isMath ? `<div id="teacherPanelHost">${isTeacherOpen ? buildTeacherSolutionPanelHtml(q) : ''}</div>` : ''}
   `;
 }
 
@@ -1045,6 +1260,36 @@ function bindQuestionInteractions(q, ms) {
     abcBtn.addEventListener('click', () => {
       state.eliminatorMode = !state.eliminatorMode;
       rerenderQuestionCard(q, ms);
+    });
+  }
+
+  const bindPlaybookTrigger = () => {
+    const playbookBtn = document.getElementById('openTeacherPlaybookBtn');
+    if (playbookBtn) {
+      playbookBtn.addEventListener('click', () => {
+        const overlay = document.getElementById('teacherPlaybookOverlay');
+        if (overlay) overlay.classList.remove('hidden');
+      });
+    }
+  };
+  bindPlaybookTrigger();
+
+  const teacherBtn = document.getElementById('teacherToggleBtn');
+  if (teacherBtn) {
+    teacherBtn.addEventListener('click', () => {
+      const key = getCurrentTeacherKey(q);
+      const willOpen = state.teacherPanelKey !== key;
+      state.teacherPanelKey = willOpen ? key : null;
+      teacherBtn.classList.toggle('active', willOpen);
+      teacherBtn.setAttribute('aria-expanded', String(willOpen));
+      const host = document.getElementById('teacherPanelHost');
+      if (host) {
+        host.innerHTML = willOpen ? buildTeacherSolutionPanelHtml(q) : '';
+        if (willOpen) {
+          bindPlaybookTrigger();
+          host.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+      }
     });
   }
 
@@ -1913,6 +2158,22 @@ function bindGlobalEvents() {
     }
   });
 
+  const closePlaybookBtn = document.getElementById('closeTeacherPlaybookBtn');
+  if (closePlaybookBtn) {
+    closePlaybookBtn.addEventListener('click', () => {
+      document.getElementById('teacherPlaybookOverlay').classList.add('hidden');
+    });
+  }
+
+  const playbookOverlay = document.getElementById('teacherPlaybookOverlay');
+  if (playbookOverlay) {
+    playbookOverlay.addEventListener('click', e => {
+      if (e.target.id === 'teacherPlaybookOverlay') {
+        playbookOverlay.classList.add('hidden');
+      }
+    });
+  }
+
   document.getElementById('reviewPrevBtn').addEventListener('click', () => {
     if (state.reviewActiveIdx > 0) {
       state.reviewActiveIdx -= 1;
@@ -1965,6 +2226,11 @@ function bindGlobalEvents() {
   // Keyboard shortcuts during exam & modal Escape handling
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape') {
+      const playbookOverlay = document.getElementById('teacherPlaybookOverlay');
+      if (playbookOverlay && !playbookOverlay.classList.contains('hidden')) {
+        playbookOverlay.classList.add('hidden');
+        return;
+      }
       const reviewOverlay = document.getElementById('reviewDetailOverlay');
       if (reviewOverlay && !reviewOverlay.classList.contains('hidden')) {
         reviewOverlay.classList.add('hidden');
