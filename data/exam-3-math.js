@@ -1013,6 +1013,7 @@ const mathM2 = {
           <polyline points="60,40 62,57.1 65,67 70,78.2 80,94 100,116.4 120,133.5 140,148 180,172.3 240,202 260,210.8" fill="none" stroke="#1d4ed8" stroke-width="2.3" stroke-linecap="round"/>
           <circle cx="60" cy="40" r="4.2" fill="#1d4ed8"/>
           <circle cx="140" cy="148" r="4" fill="#1d4ed8"/>
+          <rect x="65" y="26" width="49" height="14" rx="2" fill="#ffffff"/>
           <text x="68" y="37" font-family="JetBrains Mono,monospace" font-size="10.5" font-weight="600" fill="#0c2340">(-2, 7)</text>
           <text x="147" y="144" font-family="JetBrains Mono,monospace" font-size="10.5" font-weight="600" fill="#0c2340">(2, 1)</text>
         </svg>`

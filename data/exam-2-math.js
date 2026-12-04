@@ -954,7 +954,7 @@ const mathM2 = {
           <circle cx="92" cy="148" r="3" fill="#1d4ed8"/>
           <circle cx="164" cy="148" r="3" fill="#1d4ed8"/>
           <text x="72" y="83" font-family="Georgia,serif" font-style="italic" font-size="14" fill="#0c2340">O<tspan dy="3" font-size="10">1</tspan></text>
-          <text x="169" y="123" font-family="Georgia,serif" font-style="italic" font-size="14" fill="#0c2340">O<tspan dy="3" font-size="10">2</tspan></text>
+          <text x="190" y="130" font-family="Georgia,serif" font-style="italic" font-size="14" fill="#0c2340">O<tspan dy="3" font-size="10">2</tspan></text>
           <text x="72" y="122" font-family="Georgia,serif" font-size="14" font-weight="600" fill="#1d4ed8">25</text>
           <text x="87" y="164" font-family="Georgia,serif" font-style="italic" font-size="14" fill="#0c2340">A</text>
           <text x="160" y="164" font-family="Georgia,serif" font-style="italic" font-size="14" fill="#0c2340">B</text>
@@ -1064,7 +1064,7 @@ const mathM2 = {
             <text x="107" y="220">-4</text>
           </g>
           <text x="218" y="210" font-family="JetBrains Mono,monospace" font-size="10.5" fill="#475569">y = -4</text>
-          <polyline points="40,207 58,203.1 76,198 94,190.5 112,180 130,165.1 148,144 166,114.2 184,72 195,40.4 199,26" fill="none" stroke="#1d4ed8" stroke-width="2.3" stroke-linecap="round"/>
+          <polyline points="40,207 58,203.1 76,198 94,190.5 112,180 130,165.1 148,144 166,114.2 184,72 195,38.0 199,23.8" fill="none" stroke="#1d4ed8" stroke-width="2.3" stroke-linecap="round"/>
           <circle cx="112" cy="180" r="4" fill="#1d4ed8"/>
           <circle cx="184" cy="72" r="4" fill="#1d4ed8"/>
           <text x="119" y="188" font-family="JetBrains Mono,monospace" font-size="10.5" font-weight="600" fill="#0c2340">(0, -1)</text>

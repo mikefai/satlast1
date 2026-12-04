@@ -256,10 +256,10 @@ const rwM1 = {
       },
       stem: `Which choice most effectively uses data from the table to support both aspects of the biologists' hypothesis?`,
       choices: [
-        { label: 'A', html: 'At 27°C, <em>Durusdinium</em>-dominated corals calcified more slowly than <em>Cladocopium</em>-dominated corals (3.5 vs. 4.8 mg/cm²/day), whereas at 30°C they maintained a far higher calcification rate (3.2 vs. 1.3 mg/cm²/day).' },
-        { label: 'B', html: 'Mixed-symbiont corals experienced a smaller decline in calcification between 27°C and 30°C than <em>Cladocopium</em>-dominated corals did, falling from 4.1 to 2.4 mg/cm²/day.' },
-        { label: 'C', html: 'Under 30°C heat stress, <em>Cladocopium</em>-dominated corals suffered a severe decline in calcification to 1.3 mg/cm²/day, nearly 73 percent below their 27°C baseline.' },
-        { label: 'D', html: 'At 27°C, <em>Durusdinium</em>-dominated corals achieved a slightly higher calcification rate than at 30°C (3.5 vs. 3.2 mg/cm²/day), showing stability under warming.' }
+        { label: 'A', html: 'At 27°C, <em>Durusdinium</em>-dominated corals calcified more slowly than <em>Cladocopium</em>-dominated corals (3.5 vs. 4.8 mg CaCO3/cm²/day), whereas at 30°C they maintained a far higher calcification rate (3.2 vs. 1.3 mg CaCO3/cm²/day).' },
+        { label: 'B', html: 'Mixed-symbiont corals experienced a smaller decline in calcification between 27°C and 30°C than <em>Cladocopium</em>-dominated corals did, falling from 4.1 to 2.4 mg CaCO3/cm²/day.' },
+        { label: 'C', html: 'Under 30°C heat stress, <em>Cladocopium</em>-dominated corals suffered a severe decline in calcification to 1.3 mg CaCO3/cm²/day, nearly 73 percent below their 27°C baseline.' },
+        { label: 'D', html: 'At 27°C, <em>Durusdinium</em>-dominated corals achieved a slightly higher calcification rate than at 30°C (3.5 vs. 3.2 mg CaCO3/cm²/day), showing stability under warming.' }
       ],
       key: 'A',
       explanation: `Hardening move: dual-condition comparative claim requiring exact evidence across both symbiont groups and both temperatures. Only Choice A proves the ambient penalty (3.5 < 4.8 at 27°C) AND the heatwave protection (3.2 > 1.3 at 30°C). Distractors: B ignores <em>Durusdinium</em>; C omits the <em>Durusdinium</em> comparison and 27°C trade-off; D compares <em>Durusdinium</em> only to itself.`
@@ -451,7 +451,7 @@ const rwM1 = {
       difficulty: 'Hard',
       type: 'mc',
       pretest: false,
-      passage: `Nitrogen-fixing bacteria residing inside soybean root nodules require an oxygen-free microenvironment because oxygen permanently inactivates the enzyme nitrogenase. ______ the host plant synthesizes abundant leghemoglobin—an iron-rich protein that binds free oxygen tightly while still supplying steady energy for bacterial respiration.`,
+      passage: `Nitrogen-fixing bacteria residing inside soybean root nodules require an oxygen-free microenvironment because free oxygen permanently inactivates the enzyme nitrogenase. ______ the host plant synthesizes abundant leghemoglobin—an iron-rich protein that binds free oxygen tightly while delivering controlled bound oxygen for bacterial respiration.`,
       stem: `Which choice completes the text with the most logical transition?`,
       choices: [
         { label: 'A', html: 'Granted,' },
@@ -891,7 +891,7 @@ const rwM2 = {
         { label: 'D', html: 'seismic engineers have studied why Shanxi\'s wooden pagodas' }
       ],
       key: 'B',
-      explanation: `Hardening move: possessive dangling-modifier trap where both subject and distractor agree in plural number ("have withstood"). Only "Shanxi's towering wooden pagodas" (B) is logically what was "Built... from interlocking cedar brackets" and "have withstood... earthquakes." Choice C ("pagodas' flexible brackets") puts "brackets" as head noun—illogically claiming brackets were built from brackets; A and D place human researchers in the subject slot.`
+      explanation: `Hardening move: possessive dangling-modifier trap where both subject and distractor agree in plural number ("have withstood"). Only "Shanxi's towering wooden pagodas" (B) is logically what was "Engineered... from interlocking cedar brackets" and "have withstood... earthquakes." Choice C ("pagodas' flexible brackets") puts "brackets" as head noun—illogically claiming brackets were engineered from brackets; A and D place human researchers in the subject slot.`
     },
     {
       number: 17,

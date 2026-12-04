@@ -82,7 +82,7 @@ const rwM1 = {
       difficulty: 'Hard',
       type: 'mc',
       pretest: false,
-      passage: `After silver mines at Potosí flooded global bullion markets in the sixteenth century, Habsburg royal treasurers braced for rampant domestic inflation across Spain's inland provinces. Surprisingly, municipal grain ledgers from Castile show that retail wheat costs advanced at a surprisingly ______ pace for nearly three decades, damped by fixed guild contracts and sluggish rural coinage circulation.`,
+      passage: `After silver mines at Potosí flooded global bullion markets in the sixteenth century, Habsburg royal treasurers braced for rampant domestic inflation across Spain's inland provinces. Surprisingly, municipal grain ledgers from Castile show that retail wheat costs advanced at a remarkably ______ pace for nearly three decades, damped by fixed guild contracts and sluggish rural coinage circulation.`,
       stem: `Which choice completes the text with the most logical and precise word or phrase?`,
       choices: [
         { label: 'A', html: 'volatile' },
@@ -278,7 +278,7 @@ const rwM1 = {
       difficulty: 'Hard',
       type: 'mc',
       pretest: false,
-      passage: `Along the frigid Altiplano plateau bordering Lake Titicaca at 3,800 meters, pre-Columbian farmers dug wide canals to heap soil into elevated planting beds known as <em>camellones</em>. Modern agronomists initially assumed <em>camellones</em> served solely to lift potato roots above seasonal summer floodwaters. Yet while the raised soil beds indeed prevent waterlogging during wet months, thermal sensors installed in reconstructed plots show that water-filled canals absorb solar radiation all afternoon and release heat into adjacent beds through freezing nights—raising root-zone temperatures by up to 3°C during sudden autumn frosts—whereas flooded plots lacking canals suffered severe crop kill. Consequently, farmers building <em>camellones</em> gained ______`,
+      passage: `Along the frigid Altiplano plateau bordering Lake Titicaca at 3,800 meters, pre-Columbian farmers dug wide canals to heap soil into elevated planting beds known as <em>camellones</em>. Modern agronomists initially assumed <em>camellones</em> served solely to lift potato roots above seasonal summer floodwaters. Yet while the raised soil beds indeed prevent waterlogging during wet months, thermal sensors installed in reconstructed plots show that water-filled canals absorb solar radiation all afternoon and release heat into adjacent beds through freezing nights—raising root-zone temperatures by up to 3°C during sudden autumn frosts—whereas flat plots lacking canals suffered severe crop kill. Consequently, farmers building <em>camellones</em> gained ______`,
       stem: `Which choice most logically completes the text?`,
       choices: [
         { label: 'A', html: 'greater protection against sudden autumn frosts than against summer floodwaters on high-altitude Altiplano plots.' },
@@ -332,7 +332,7 @@ const rwM1 = {
       difficulty: 'Hard',
       type: 'mc',
       pretest: false,
-      passage: `Carved from fine-grained pink sandstone during the late tenth century, ______ remains remarkably intact across Banteay Srei's inner courtyard despite more than a millennium of torrential seasonal monsoons and encroaching jungle roots.`,
+      passage: `Carved from fine-grained pink sandstone during the late tenth century, ______ remains remarkably intact within Banteay Srei's jungle precinct despite more than a millennium of torrential seasonal monsoons and encroaching tree roots.`,
       stem: `Which choice completes the text so that it conforms to the conventions of Standard English?`,
       choices: [
         { label: 'A', html: 'art historians have long admired how the Khmer temple complex' },
@@ -507,7 +507,7 @@ const rwM1 = {
         { label: 'A', html: 'Located in Peru\'s Supe Valley, the 5,000-year-old site of Caral-Supe contains six large terraced pyramids, residential quarters, and ceremonial amphitheaters built between 3000 and 1800 BCE.' },
         { label: 'B', html: 'Lead excavator Ruth Shady documented that residents of Caral-Supe grew cotton for fishing nets alongside squash and beans in Peru\'s arid Supe Valley.' },
         { label: 'C', html: 'Archaeologists excavated Caral-Supe to verify that intensive maize cultivation supported Peru\'s earliest terraced stone pyramids and sunken plazas 5,000 years ago.' },
-        { label: 'D', html: 'Excavations at 5,000-year-old Caral-Supe challenge the view that monumental architecture required grain farming, showing that builders erected six terraced pyramids and sunken plazas on a maritime economy anchored by coastal fish rather than staple grains.' }
+        { label: 'D', html: 'Excavations at 5,000-year-old Caral-Supe challenge the view that monumental architecture required grain farming, showing that builders erected six terraced pyramids and ceremonial amphitheaters on a maritime economy anchored by coastal fish rather than staple grains.' }
       ],
       key: 'D',
       explanation: `Hardening move: multi-requirement argumentative synthesis pairing the contested archaeological assumption, the monumental structures at Caral-Supe, and the non-grain maritime food evidence. Distractors: A omits both the traditional assumption and the maritime diet; B omits monumental architecture and the challenge to grain-first theory; C reverses the finding by attributing pyramids to maize.`
@@ -763,7 +763,7 @@ const rwM2 = {
         { label: 'A', html: 'Awake mice exercised on running wheels released higher quantities of cortical beta-amyloid than mice resting quietly inside darkened cages.' },
         { label: 'B', html: 'Mice deprived of non-REM sleep for twenty-four hours showed impaired spatial maze learning and elevated stress hormones the next morning.' },
         { label: 'C', html: 'Arterial vessel diameter across the mouse cerebral cortex remained nearly unchanged between waking rest and deep non-REM sleep.' },
-        { label: 'D', html: 'Fluorescent tracers injected into cerebrospinal fluid traveled 60 percent farther through brain tissue in sleeping mice than in awake mice, accompanied by measurable widening of extracellular spaces during slow-wave sleep.' }
+        { label: 'D', html: 'Fluorescent tracers injected into cerebrospinal fluid traveled 60 percent farther through brain tissue in sleeping mice than in awake mice, accompanied by measurable widening of extracellular spaces during deep non-REM sleep.' }
       ],
       key: 'D',
       explanation: `Hardening move: mechanistic physical-pathway confirmation. Supporting the structural channel-widening hypothesis requires direct evidence of BOTH expanded extracellular channel space during sleep AND faster convective fluid transport through those spaces—exactly what Choice D reports. Distractors: A measures daytime production rate; B reports downstream cognitive deficit; C tracks vascular diameter rather than extracellular interstitial width.`
@@ -922,13 +922,13 @@ const rwM2 = {
       passage: `Museum textile vaults in Lyon preserve over four thousand heavy pasteboard sheets punched for Joseph Marie Jacquard's 1804 silk-weaving ______ encode intricate floral brocade motifs by guiding spring-loaded needles across individual warp threads.`,
       stem: `Which choice completes the text so that it conforms to the conventions of Standard English?`,
       choices: [
-        { label: 'A', html: 'cards, many of them' },
-        { label: 'B', html: 'cards; many of which' },
-        { label: 'C', html: 'cards many of which' },
-        { label: 'D', html: 'cards, many of which' }
+        { label: 'A', html: 'looms, many of them' },
+        { label: 'B', html: 'looms; many of which' },
+        { label: 'C', html: 'looms many of which' },
+        { label: 'D', html: 'looms, many of which' }
       ],
       key: 'D',
-      explanation: `Hardening move: quantifier-relative nonrestrictive clause boundary (", many of which") paired with comma-splice and semicolon-fragment traps. Using "many of which" subordinates the second clause cleanly to "cards," requiring an opening comma (D). Distractors: A (", many of them") creates a comma splice between two independent clauses; B ("; many of which") strands a relative clause after a semicolon; C omits the required nonrestrictive comma.`
+      explanation: `Hardening move: quantifier-relative nonrestrictive clause boundary (", many of which") paired with comma-splice and semicolon-fragment traps. Using "many of which" subordinates the second clause cleanly to the preceding pasteboard sheets, requiring an opening comma (D). Distractors: A (", many of them") creates a comma splice between two independent clauses; B ("; many of which") strands a relative clause after a semicolon; C omits the required nonrestrictive comma.`
     },
     {
       number: 19,
@@ -1083,7 +1083,7 @@ const rwM2 = {
         { label: 'A', html: 'Barred from research vessels in the 1950s, cartographer Marie Tharp plotted thousands of sonar depth soundings gathered by Bruce Heezen to draft six trans-Atlantic seafloor profiles.' },
         { label: 'B', html: 'Before the 1950s, most marine geologists assumed the Atlantic ocean floor was a flat mud plain and rejected Alfred Wegener\'s theory of continental drift.' },
         { label: 'C', html: 'Bruce Heezen plotted six trans-Atlantic seafloor profiles in 1952 after Marie Tharp dismissed continental drift as an unverified theory.' },
-        { label: 'D', html: 'Although colleagues initially dismissed Marie Tharp\'s 1952 finding of a V-shaped Mid-Atlantic rift valley as too reminiscent of discredited continental drift, aligning earthquake epicenters soon confirmed her profiles as key evidence of an active tectonic seam forming new oceanic crust.' }
+        { label: 'D', html: 'Although colleague Bruce Heezen initially dismissed Marie Tharp\'s 1952 finding of a V-shaped Mid-Atlantic rift valley as too reminiscent of discredited continental drift, aligning earthquake epicenters soon confirmed her profiles as key evidence of an active tectonic seam forming new oceanic crust.' }
       ],
       key: 'D',
       explanation: `Hardening move: concession synthesis integrating initial institutional dismissal with subsequent independent geophysical confirmation (earthquake alignment confirming crustal upwelling). Distractors: A omits both the skepticism and the tectonic confirmation; B omits Tharp entirely; C reverses authorship and skepticism between Tharp and Heezen.`

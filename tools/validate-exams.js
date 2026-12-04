@@ -4,10 +4,10 @@ const path = require('node:path');
 const vm = require('node:vm');
 
 const MODULE_SPECS = [
-  { id: 'rw-m1', section: 'rw', count: 27, sprCount: 0, pretest: new Set() },
-  { id: 'rw-m2', section: 'rw', count: 27, sprCount: 0, pretest: new Set([3, 12]) },
-  { id: 'math-m1', section: 'math', count: 22, sprCount: 5, pretest: new Set([19, 21]) },
-  { id: 'math-m2', section: 'math', count: 22, sprCount: 6, pretest: new Set([9, 18]) }
+  { id: 'rw-m1', section: 'rw', sectionLabel: 'Reading and Writing', count: 27, sprCount: 0, pretest: new Set() },
+  { id: 'rw-m2', section: 'rw', sectionLabel: 'Reading and Writing', count: 27, sprCount: 0, pretest: new Set([3, 12]) },
+  { id: 'math-m1', section: 'math', sectionLabel: 'Math', count: 22, sprCount: 5, pretest: new Set([19, 21]) },
+  { id: 'math-m2', section: 'math', sectionLabel: 'Math', count: 22, sprCount: 6, pretest: new Set([9, 18]) }
 ];
 const MODULE_SPEC_BY_ID = new Map(MODULE_SPECS.map(s => [s.id, s]));
 const EXPECTED_MODULE_ORDER = MODULE_SPECS.map(s => s.id);
@@ -143,6 +143,21 @@ function validateSprQuestion(q, prefix, failures) {
 }
 
 function validateModule(examId, mod, modSpec, isStrict, seenFingerprints, stats, failures) {
+  if (mod.section !== modSpec.sectionLabel) {
+    failures.push(`${examId} ${mod.id}: expected section '${modSpec.sectionLabel}', got '${mod.section}'`);
+  }
+  if (mod.totalQuestions !== modSpec.count) {
+    failures.push(`${examId} ${mod.id}: expected totalQuestions ${modSpec.count}, got ${mod.totalQuestions}`);
+  }
+  if (typeof mod.durationSeconds !== 'number' || !Number.isFinite(mod.durationSeconds) || mod.durationSeconds <= 0) {
+    failures.push(`${examId} ${mod.id}: durationSeconds must be a positive number`);
+  }
+  if (typeof mod.title !== 'string' || !mod.title.trim()) {
+    failures.push(`${examId} ${mod.id}: title must be a non-empty string`);
+  }
+  if (typeof mod.shortTitle !== 'string' || !mod.shortTitle.trim()) {
+    failures.push(`${examId} ${mod.id}: shortTitle must be a non-empty string`);
+  }
   if (!Array.isArray(mod.questions)) {
     failures.push(`${examId} ${mod.id}: questions must be an array (expected ${modSpec.count})`);
     return;
@@ -157,7 +172,7 @@ function validateModule(examId, mod, modSpec, isStrict, seenFingerprints, stats,
   for (let i = 0; i < mod.questions.length; i++) {
     const expectedNum = i + 1;
     const q = mod.questions[i];
-    const qNumLabel = q && q.number !== undefined ? q.number : expectedNum;
+    const qNumLabel = q && q.number != null ? q.number : expectedNum;
     const prefix = `${examId} ${mod.id} Q${qNumLabel}`;
 
     if (!q || typeof q !== 'object') {
@@ -207,12 +222,15 @@ function validateModule(examId, mod, modSpec, isStrict, seenFingerprints, stats,
         runKey = null;
         runLen = 0;
       }
-    } else if (q.type === 'spr') {
+    } else if (q.type === 'spr' && modSpec.section === 'math') {
       runKey = null;
       runLen = 0;
       validateSprQuestion(q, prefix, failures);
       stats.sprByModule[mod.id] = (stats.sprByModule[mod.id] || 0) + 1;
       stats.sprTotal++;
+    } else {
+      runKey = null;
+      runLen = 0;
     }
 
     const fp = getContentFingerprint(q);
@@ -289,14 +307,14 @@ function validateExamAggregates(examId, exam, isStrict, stats, failures) {
     }
   }
 
-  if (stats.sprTotal !== 11) {
-    failures.push(`${examId}: expected 11 SPR questions total, got ${stats.sprTotal}`);
+  const expectedTotalSpr = MODULE_SPECS.reduce((sum, spec) => sum + spec.sprCount, 0);
+  if (stats.sprTotal !== expectedTotalSpr) {
+    failures.push(`${examId}: expected ${expectedTotalSpr} SPR questions total, got ${stats.sprTotal}`);
   }
-  if ((stats.sprByModule['math-m1'] || 0) !== 5) {
-    failures.push(`${examId} math-m1: expected 5 SPR questions, got ${stats.sprByModule['math-m1'] || 0}`);
-  }
-  if ((stats.sprByModule['math-m2'] || 0) !== 6) {
-    failures.push(`${examId} math-m2: expected 6 SPR questions, got ${stats.sprByModule['math-m2'] || 0}`);
+  for (const spec of MODULE_SPECS) {
+    if (spec.sprCount > 0 && (stats.sprByModule[spec.id] || 0) !== spec.sprCount) {
+      failures.push(`${examId} ${spec.id}: expected ${spec.sprCount} SPR questions, got ${stats.sprByModule[spec.id] || 0}`);
+    }
   }
 
   if (stats.mathFigures < 6) {
@@ -330,9 +348,11 @@ function validateExams(exams, opts = {}) {
       continue;
     }
 
-    const examId = typeof exam.id === 'string' && exam.id ? exam.id : '(unknown)';
+    const examId = typeof exam.id === 'string' && exam.id.trim() ? exam.id.trim() : '(unknown)';
     if (examId === '(unknown)') {
       failures.push('(unknown): exam must have a non-empty string id');
+    } else if (examId === 'meta') {
+      failures.push("meta: exam id 'meta' is reserved for shared storage metadata");
     } else if (seenExamIds.has(examId)) {
       failures.push(`${examId}: duplicate exam id`);
     } else {
@@ -373,9 +393,9 @@ function validateExams(exams, opts = {}) {
       }
       if (seenModIds.has(mod.id)) {
         failures.push(`${examId} ${mod.id}: duplicate module id`);
-      } else {
-        seenModIds.add(mod.id);
+        continue;
       }
+      seenModIds.add(mod.id);
       const modSpec = MODULE_SPEC_BY_ID.get(mod.id);
       if (!modSpec) {
         failures.push(`${examId} ${mod.id}: invalid module id`);
@@ -392,12 +412,19 @@ function validateExams(exams, opts = {}) {
   return failures;
 }
 
+function compareExamFilenames(a, b) {
+  const numA = Number((a.match(/^exam-(\d+)/) || [])[1] || 0);
+  const numB = Number((b.match(/^exam-(\d+)/) || [])[1] || 0);
+  if (numA !== numB) return numA - numB;
+  return a < b ? -1 : a > b ? 1 : 0;
+}
+
 function loadExamsFromDisk(rootDir) {
   const dataDir = path.join(rootDir, 'data');
   const registryPath = path.join(dataDir, 'registry.js');
   const files = fs.readdirSync(dataDir);
-  const partFiles = files.filter(f => /^exam-\d+-.+\.js$/.test(f)).sort();
-  const examFiles = files.filter(f => /^exam-\d+\.js$/.test(f)).sort();
+  const partFiles = files.filter(f => /^exam-\d+-.+\.js$/.test(f)).sort(compareExamFilenames);
+  const examFiles = files.filter(f => /^exam-\d+\.js$/.test(f)).sort(compareExamFilenames);
 
   const sandbox = { console };
   sandbox.window = sandbox;

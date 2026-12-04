@@ -26,6 +26,9 @@ const state = {
 let timerInterval = null;
 let breakInterval = null;
 let breakSecondsRemaining = 10 * 60;
+let noteSaveTimeout = null;
+let lastScoreItems = [];
+const paneDragState = { dragging: false, resizer: null, leftPane: null, ws: null };
 
 // ============================================================================
 // EXAM REGISTRY & INITIALIZATION / PERSISTENCE
@@ -174,7 +177,27 @@ function initState() {
   loadActiveExamModules(storage);
 }
 
+function flushPendingSave() {
+  if (noteSaveTimeout) {
+    clearTimeout(noteSaveTimeout);
+    noteSaveTimeout = null;
+    saveState();
+  }
+}
+
+function scheduleNoteSave() {
+  if (noteSaveTimeout) clearTimeout(noteSaveTimeout);
+  noteSaveTimeout = setTimeout(() => {
+    noteSaveTimeout = null;
+    saveState();
+  }, 300);
+}
+
 function saveState() {
+  if (noteSaveTimeout) {
+    clearTimeout(noteSaveTimeout);
+    noteSaveTimeout = null;
+  }
   const storage = getStorage();
   if (!storage) return;
   try {
@@ -191,6 +214,7 @@ function selectExam(examId) {
   const targetExam = getRegisteredExams().find(exam => exam && exam.id === examId);
   if (!targetExam) return;
 
+  flushPendingSave();
   stopTimers();
   const storage = getStorage();
   if (storage && state.examId) {
@@ -253,6 +277,7 @@ function hasAnyProgress(exam = getActiveExam(), moduleStates = state.modules) {
 // VIEW SWITCHING
 // ============================================================================
 function showView(viewName) {
+  flushPendingSave();
   state.view = viewName;
   stopTimers();
   closeAllPopovers();
@@ -369,9 +394,17 @@ function renderExamPicker(exams, storage) {
     .map(exam => {
       const isActive = exam.id === state.examId;
       const examModules = Array.isArray(exam.modules) ? exam.modules : [];
+      let savedExamModules = null;
+      if (!isActive && storage) {
+        try {
+          savedExamModules = window.ExamStore.loadExamModules(storage, exam.id);
+        } catch (err) {
+          console.warn(`Could not load saved modules for ${exam.id}:`, err);
+        }
+      }
       const examModStates = isActive
         ? state.modules
-        : buildModuleStatesForExam(exam, storage ? window.ExamStore.loadExamModules(storage, exam.id) : null);
+        : buildModuleStatesForExam(exam, savedExamModules);
       const totals = computeExamTotals(exam);
       const answered = countAnsweredForExam(exam, examModStates);
       const allCompleted =
@@ -953,6 +986,49 @@ function validateSprEntry(raw) {
   return { valid: true, msg: '' };
 }
 
+function updateQuestionCardUi(q, ms) {
+  const isFlagged = Boolean(ms.flagged[q.number]);
+  const selectedAns = ms.answers[q.number] ?? '';
+  const eliminatedMap = ms.eliminated[q.number] || {};
+
+  const markBtn = document.getElementById('markReviewBtn');
+  if (markBtn) {
+    markBtn.classList.toggle('marked', isFlagged);
+    const labelSpan = markBtn.querySelector('span');
+    if (labelSpan) labelSpan.textContent = isFlagged ? 'Marked for Review' : 'Mark for Review';
+  }
+
+  if (q.type === 'mc') {
+    document.querySelectorAll('[data-choice]').forEach(btn => {
+      const label = btn.dataset.choice;
+      const isSel = selectedAns === label;
+      const isElim = Boolean(eliminatedMap[label]);
+      btn.classList.toggle('selected', isSel);
+      btn.classList.toggle('eliminated', isElim);
+      btn.setAttribute('aria-checked', String(isSel));
+    });
+    document.querySelectorAll('[data-eliminate]').forEach(btn => {
+      const label = btn.dataset.eliminate;
+      const isElim = Boolean(eliminatedMap[label]);
+      btn.classList.toggle('is-eliminated', isElim);
+      btn.title = isElim ? 'Undo eliminate' : 'Cross out option ' + label;
+      btn.textContent = isElim ? 'Undo' : label;
+    });
+  }
+}
+
+function rerenderQuestionCard(q, ms) {
+  const container = document.getElementById('rightPane') || document.querySelector('#examWorkspace .bb-pane-single');
+  if (!container) {
+    renderActiveQuestion();
+    return;
+  }
+  const prevScrollTop = container.scrollTop;
+  container.innerHTML = buildQuestionCardHtml(q, ms);
+  container.scrollTop = prevScrollTop;
+  bindQuestionInteractions(q, ms);
+}
+
 function bindQuestionInteractions(q, ms) {
   const markBtn = document.getElementById('markReviewBtn');
   if (markBtn) {
@@ -960,7 +1036,7 @@ function bindQuestionInteractions(q, ms) {
       ms.flagged[q.number] = !ms.flagged[q.number];
       if (!ms.flagged[q.number]) delete ms.flagged[q.number];
       saveState();
-      renderActiveQuestion();
+      updateQuestionCardUi(q, ms);
     });
   }
 
@@ -968,11 +1044,11 @@ function bindQuestionInteractions(q, ms) {
   if (abcBtn) {
     abcBtn.addEventListener('click', () => {
       state.eliminatorMode = !state.eliminatorMode;
-      renderActiveQuestion();
+      rerenderQuestionCard(q, ms);
     });
   }
 
-  // Choice clicks
+  // Choice clicks (in-place update preserves left-pane scroll, SVG, and text selection)
   document.querySelectorAll('[data-choice]').forEach(btn => {
     btn.addEventListener('click', () => {
       const label = btn.dataset.choice;
@@ -981,7 +1057,7 @@ function bindQuestionInteractions(q, ms) {
       }
       ms.answers[q.number] = label;
       saveState();
-      renderActiveQuestion();
+      updateQuestionCardUi(q, ms);
     });
   });
 
@@ -999,7 +1075,7 @@ function bindQuestionInteractions(q, ms) {
         }
       }
       saveState();
-      renderActiveQuestion();
+      updateQuestionCardUi(q, ms);
     });
   });
 
@@ -1037,8 +1113,9 @@ function bindHighlightTools(q, ms) {
   if (noteInput) {
     noteInput.addEventListener('input', () => {
       ms.notes[q.number] = noteInput.value;
-      saveState();
+      scheduleNoteSave();
     });
+    noteInput.addEventListener('blur', flushPendingSave);
   }
 
   document.querySelectorAll('[data-hl-color]').forEach(btn => {
@@ -1088,33 +1165,17 @@ function bindPaneResizer() {
   const resizer = document.getElementById('paneResizer');
   const leftPane = document.getElementById('leftPane');
   const ws = document.getElementById('examWorkspace');
-  if (!resizer || !leftPane) return;
+  if (!resizer || !leftPane || !ws) return;
 
-  let dragging = false;
   resizer.addEventListener('mousedown', e => {
     e.preventDefault();
-    dragging = true;
+    paneDragState.dragging = true;
+    paneDragState.resizer = resizer;
+    paneDragState.leftPane = leftPane;
+    paneDragState.ws = ws;
     resizer.classList.add('dragging');
     document.body.style.cursor = 'col-resize';
   });
-
-  const onMove = e => {
-    if (!dragging) return;
-    const rect = ws.getBoundingClientRect();
-    const pct = ((e.clientX - rect.left) / rect.width) * 100;
-    state.leftPanePercent = Math.min(70, Math.max(30, pct));
-    leftPane.style.flexBasis = `${state.leftPanePercent}%`;
-  };
-
-  const onUp = () => {
-    if (!dragging) return;
-    dragging = false;
-    resizer.classList.remove('dragging');
-    document.body.style.cursor = '';
-  };
-
-  window.addEventListener('mousemove', onMove);
-  window.addEventListener('mouseup', onUp);
 }
 
 // ============================================================================
@@ -1256,7 +1317,7 @@ function parseNumericValue(str) {
   if (!s) return NaN;
   if (s.includes('/')) {
     const parts = s.split('/');
-    if (parts.length !== 2) return NaN;
+    if (parts.length !== 2 || !parts[0].trim() || !parts[1].trim()) return NaN;
     const n = Number(parts[0]);
     const d = Number(parts[1]);
     if (!Number.isFinite(n) || !Number.isFinite(d) || d === 0) return NaN;
@@ -1477,14 +1538,31 @@ function renderScoreReport() {
     </section>
   `;
 
-  main.querySelectorAll('[data-filter]').forEach(btn => {
-    btn.addEventListener('click', () => {
-      state.reviewFilter = btn.dataset.filter;
-      renderScoreReport();
-    });
-  });
+  lastScoreItems = s.allItems;
 
-  renderReviewItemList(s.allItems);
+  const pillsWrap = document.getElementById('reviewFilterPills');
+  if (pillsWrap) {
+    pillsWrap.addEventListener('click', e => {
+      const btn = e.target.closest('[data-filter]');
+      if (!btn) return;
+      state.reviewFilter = btn.dataset.filter;
+      pillsWrap.querySelectorAll('[data-filter]').forEach(p => {
+        p.classList.toggle('active', p === btn);
+      });
+      renderReviewItemList(lastScoreItems);
+    });
+  }
+
+  const listEl = document.getElementById('reviewItemList');
+  if (listEl) {
+    listEl.addEventListener('click', e => {
+      const row = e.target.closest('[data-review-idx]');
+      if (!row) return;
+      openReviewDetailModal(Number(row.dataset.reviewIdx));
+    });
+  }
+
+  renderReviewItemList(lastScoreItems);
 }
 
 function renderReviewItemList(allItems) {
@@ -1514,8 +1592,8 @@ function renderReviewItemList(allItems) {
           <span class="status-badge ${statusClass}">${statusLabel}</span>
           <div style="min-width:0;">
             <div style="font-weight:700;color:var(--bb-navy);font-size:0.92rem;display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-              <span>${item.module.shortTitle} &bull; Q${q.number}</span>
-              <span style="font-weight:500;color:var(--bb-muted);font-size:0.82rem;">${q.domain} &mdash; ${q.skill} (${q.difficulty})</span>
+              <span>${escapeHtml(item.module.shortTitle)} &bull; Q${q.number}</span>
+              <span style="font-weight:500;color:var(--bb-muted);font-size:0.82rem;">${escapeHtml(q.domain)} &mdash; ${escapeHtml(q.skill)} (${escapeHtml(q.difficulty)})</span>
               ${q.pretest ? `<span class="status-badge pretest">Pretest</span>` : ''}
             </div>
             <div style="font-size:0.84rem;color:var(--bb-ink-secondary);margin-top:4px;">
@@ -1529,12 +1607,6 @@ function renderReviewItemList(allItems) {
       `;
     })
     .join('');
-
-  listEl.querySelectorAll('[data-review-idx]').forEach(row => {
-    row.addEventListener('click', () => {
-      openReviewDetailModal(Number(row.dataset.reviewIdx));
-    });
-  });
 }
 
 function openReviewDetailModal(idx) {
@@ -1625,7 +1697,8 @@ function escapeHtml(str) {
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
 }
 
 function applyDisplayPreferences() {
@@ -1867,8 +1940,41 @@ function bindGlobalEvents() {
     }
   });
 
-  // Keyboard shortcuts during exam
+  // Global split-pane drag handlers (bound once, preventing per-question listener leaks)
+  window.addEventListener('mousemove', e => {
+    if (!paneDragState.dragging || !paneDragState.ws || !paneDragState.leftPane) return;
+    const rect = paneDragState.ws.getBoundingClientRect();
+    if (!rect.width) return;
+    const pct = ((e.clientX - rect.left) / rect.width) * 100;
+    state.leftPanePercent = Math.min(70, Math.max(30, pct));
+    paneDragState.leftPane.style.flexBasis = `${state.leftPanePercent}%`;
+  });
+
+  window.addEventListener('mouseup', () => {
+    if (!paneDragState.dragging) return;
+    paneDragState.dragging = false;
+    if (paneDragState.resizer) paneDragState.resizer.classList.remove('dragging');
+    paneDragState.resizer = null;
+    paneDragState.leftPane = null;
+    paneDragState.ws = null;
+    document.body.style.cursor = '';
+  });
+
+  window.addEventListener('beforeunload', flushPendingSave);
+
+  // Keyboard shortcuts during exam & modal Escape handling
   document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') {
+      const reviewOverlay = document.getElementById('reviewDetailOverlay');
+      if (reviewOverlay && !reviewOverlay.classList.contains('hidden')) {
+        reviewOverlay.classList.add('hidden');
+        return;
+      }
+      closeAllPopovers();
+      return;
+    }
+
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
     if (state.view !== 'exam' || state.inModuleReview) return;
     const active = document.activeElement;
     const tag = active?.tagName;
@@ -1887,9 +1993,12 @@ function bindGlobalEvents() {
       document.getElementById('markReviewBtn')?.click();
     } else if (q.type === 'mc' && ['a', 'b', 'c', 'd'].includes(e.key.toLowerCase())) {
       const label = e.key.toUpperCase();
+      if (ms.eliminated[q.number] && ms.eliminated[q.number][label]) {
+        delete ms.eliminated[q.number][label];
+      }
       ms.answers[q.number] = label;
       saveState();
-      renderActiveQuestion();
+      updateQuestionCardUi(q, ms);
     }
   });
 }

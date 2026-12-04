@@ -249,3 +249,33 @@ test('CLI prints OK summary and exits 0 on valid disk data', () => {
   });
   assert.match(out.trim(), /^OK: \d+ exams, \d+ questions$/);
 });
+
+test('module metadata (section, totalQuestions, durationSeconds, title) and reserved meta id are enforced', () => {
+  const e = makeValidExam('meta');
+  assert.ok(validateExams([e]).some(m => m.includes("reserved")));
+
+  const badMod = makeValidExam('exam-2');
+  badMod.modules[2].section = 'math';
+  badMod.modules[2].totalQuestions = 99;
+  badMod.modules[2].durationSeconds = 0;
+  badMod.modules[2].title = '   ';
+  const failures = validateExams([badMod]);
+  assert.ok(failures.some(m => m.includes("expected section 'Math'")));
+  assert.ok(failures.some(m => m.includes('expected totalQuestions 22')));
+  assert.ok(failures.some(m => m.includes('durationSeconds')));
+  assert.ok(failures.some(m => m.includes('title must be a non-empty')));
+});
+
+test('duplicate module id does not double-count stats and R&W spr does not inflate SPR count', () => {
+  const dup = makeValidExam('exam-2');
+  dup.modules.push(dup.modules[2]);
+  const dupFailures = validateExams([dup]);
+  assert.ok(dupFailures.some(m => m.includes('duplicate module id')));
+  assert.ok(!dupFailures.some(m => m.includes('expected 11 SPR questions total')));
+
+  const rwSpr = makeValidExam('exam-2');
+  rwSpr.modules[0].questions[0].type = 'spr';
+  const rwFailures = validateExams([rwSpr]);
+  assert.ok(rwFailures.some(m => m.includes("R&W questions must have type 'mc'")));
+  assert.ok(!rwFailures.some(m => m.includes('expected 11 SPR questions total')));
+});

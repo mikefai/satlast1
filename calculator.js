@@ -5,8 +5,10 @@
 class BluebookCalculator {
   constructor() {
     this.desmosInstance = null;
+    this.desmosMounting = false;
     this.desmosFailed = false;
     this.isDocked = false;
+    this._resizeRaf = null;
     this.mode = 'scientific';
     this.degMode = true;
     this.history = [];
@@ -28,7 +30,12 @@ class BluebookCalculator {
   }
 
   onOpen() {
-    if (!this.desmosInstance && !this.desmosFailed) {
+    if (this.isDocked) {
+      const ws = document.getElementById('examWorkspace');
+      if (ws) ws.classList.add('desmos-docked');
+    }
+    if (!this.desmosInstance && !this.desmosFailed && !this.desmosMounting) {
+      this.desmosMounting = true;
       this.mountDesmos();
     } else if (this.desmosInstance) {
       requestAnimationFrame(() => this.desmosInstance.resize());
@@ -38,6 +45,10 @@ class BluebookCalculator {
   }
 
   mountDesmos(attempt = 0) {
+    if (this.desmosInstance) {
+      this.desmosMounting = false;
+      return;
+    }
     const mountWrap = document.getElementById('desmosMountWrap');
     const calcEl = document.getElementById('desmosCalculatorEl');
     const loadingEl = document.getElementById('desmosLoadingState');
@@ -59,6 +70,7 @@ class BluebookCalculator {
           notes: true,
           sliders: true
         });
+        this.desmosMounting = false;
         if (loadingEl) loadingEl.classList.add('hidden');
         requestAnimationFrame(() => this.desmosInstance.resize());
         return;
@@ -74,6 +86,7 @@ class BluebookCalculator {
     }
 
     // Fall back gracefully if offline
+    this.desmosMounting = false;
     this.desmosFailed = true;
     if (mountWrap) mountWrap.classList.add('hidden');
     if (fallbackEl) fallbackEl.classList.remove('hidden');
@@ -193,7 +206,12 @@ class BluebookCalculator {
       const nextH = Math.min(window.innerHeight - 100, Math.max(380, startH + (e.clientY - startY)));
       modalEl.style.width = `${nextW}px`;
       modalEl.style.height = `${nextH}px`;
-      if (this.desmosInstance) this.desmosInstance.resize();
+      if (this.desmosInstance && !this._resizeRaf) {
+        this._resizeRaf = requestAnimationFrame(() => {
+          this._resizeRaf = null;
+          if (this.desmosInstance) this.desmosInstance.resize();
+        });
+      }
     });
 
     window.addEventListener('mouseup', () => {

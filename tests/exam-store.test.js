@@ -159,3 +159,10 @@ test('corrupt META_KEY JSON logs console.warn, does not throw, does not remove k
   assert.strictEqual(warnings.length, 1);
   assert.strictEqual(st.getItem(S.META_KEY), '{corrupt-meta');
 });
+
+test('saveExamModules and saveMeta safely no-op when storage is missing or invalid', () => {
+  assert.doesNotThrow(() => S.saveExamModules(null, 'exam-1', {}));
+  assert.doesNotThrow(() => S.saveExamModules({}, 'exam-1', {}));
+  assert.doesNotThrow(() => S.saveMeta(null, { lastExamId: 'exam-1' }));
+  assert.doesNotThrow(() => S.saveMeta({}, { lastExamId: 'exam-1' }));
+});

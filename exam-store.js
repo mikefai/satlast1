@@ -46,6 +46,7 @@
 
   /** Persist an exam's module progress under its namespaced key. */
   function saveExamModules(storage, examId, modules) {
+    if (!storage || typeof storage.setItem !== 'function') return;
     storage.setItem(examKey(examId), JSON.stringify({ modules }));
   }
 
@@ -60,6 +61,7 @@
 
   /** Persist shared user preferences and last selected exam id. */
   function saveMeta(storage, meta) {
+    if (!storage || typeof storage.setItem !== 'function') return;
     storage.setItem(META_KEY, JSON.stringify(normalizeMeta(meta)));
   }
 
