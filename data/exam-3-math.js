@@ -411,7 +411,7 @@ const mathM1 = {
           <circle cx="224" cy="96" r="4" fill="#1d4ed8"/>
           <text x="116" y="83" font-family="JetBrains Mono,monospace" font-size="10.5" font-weight="600" fill="#0c2340" text-anchor="middle">(-1, 0)</text>
           <text x="160" y="148" font-family="JetBrains Mono,monospace" font-size="10.5" font-weight="600" fill="#0c2340">(0, -4)</text>
-          <text x="232" y="111" font-family="JetBrains Mono,monospace" font-size="10.5" font-weight="600" fill="#0c2340">(2, 0)</text>
+          <text x="218" y="86" font-family="JetBrains Mono,monospace" font-size="10.5" font-weight="600" fill="#0c2340" text-anchor="end">(2, 0)</text>
         </svg>`
       },
       stem: `The graph of the degree-<span class="math">3</span> polynomial function <span class="math"><i>y</i> = <i>p</i>(<i>x</i>)</span> is shown in the <span class="math"><i>xy</i></span>-plane. The graph is tangent to the <span class="math"><i>x</i></span>-axis at <span class="math">(&minus;1, 0)</span>, passes through <span class="math">(0, &minus;4)</span>, and crosses the <span class="math"><i>x</i></span>-axis at <span class="math">(2, 0)</span>. What is the value of <span class="math"><i>p</i>(4)</span>?`,
@@ -811,7 +811,7 @@ const mathM2 = {
       type: 'mc',
       pretest: false,
       figure: {
-        svg: `<svg viewBox="0 0 275 230" width="255" aria-label="Right circular cone of base radius 12 cm and height 18 cm sliced horizontally 6 cm above its base to form a frustum">
+        svg: `<svg viewBox="0 0 296 230" width="270" aria-label="Right circular cone of base radius 12 cm and height 18 cm sliced horizontally 6 cm above its base to form a frustum">
           <path d="M 63,135.3 A 52,12 0 0,0 167,135.3 L 193,192 A 78,18 0 0,1 37,192 Z" fill="rgba(29, 78, 216, 0.12)" stroke="none"/>
           <path d="M 37,192 A 78,18 0 0,1 193,192" fill="none" stroke="#64748b" stroke-width="1.4" stroke-dasharray="4,3"/>
           <path d="M 37,192 A 78,18 0 0,0 193,192" fill="none" stroke="#0c2340" stroke-width="2"/>
@@ -823,10 +823,10 @@ const mathM2 = {
           <line x1="115" y1="192" x2="193" y2="192" stroke="#0c2340" stroke-width="1.6"/>
           <circle cx="115" cy="192" r="2.4" fill="#0c2340"/>
           <polyline points="196,135.3 202,135.3 202,192 196,192" fill="none" stroke="#1d4ed8" stroke-width="1.2"/>
-          <polyline points="222,22 228,22 228,192 222,192" fill="none" stroke="#0c2340" stroke-width="1.2"/>
+          <polyline points="242,22 248,22 248,192 242,192" fill="none" stroke="#0c2340" stroke-width="1.2"/>
           <text x="154" y="186" font-family="Georgia,serif" font-size="13" font-weight="600" fill="#0c2340" text-anchor="middle">12 cm</text>
           <text x="206" y="167" font-family="Georgia,serif" font-size="12.5" font-weight="600" fill="#1d4ed8">6 cm</text>
-          <text x="232" y="111" font-family="Georgia,serif" font-size="12.5" font-weight="600" fill="#0c2340">18 cm</text>
+          <text x="253" y="111" font-family="Georgia,serif" font-size="12.5" font-weight="600" fill="#0c2340">18 cm</text>
         </svg>`,
         note: 'Note: Figure not drawn to scale.'
       },
