@@ -6,8 +6,10 @@
   <title>Bluebook™ Digital SAT Practice Exam</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
+  <!-- Official Desmos Graphing Calculator API (SAT Practice Mode) -->
+  <script src="https://www.desmos.com/api/v1.11/calculator.js?apiKey=dcb31709b452b1cf9dc26972add0fda6" defer></script>
 </head>
 <body>
 
@@ -16,60 +18,100 @@
        ====================================================================== -->
   <div id="lobbyScreen" class="lobby-screen">
     <header class="lobby-topbar">
-      <div class="lobby-brand">
-        <div class="lobby-brand-mark">B</div>
-        <span>Bluebook&trade; Digital SAT Practice</span>
+      <div class="lobby-topbar-inner">
+        <div class="lobby-brand">
+          <div class="lobby-brand-mark" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+              <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+            </svg>
+          </div>
+          <div class="lobby-brand-text">
+            <span class="lobby-brand-name">Bluebook&trade;</span>
+            <span class="lobby-brand-sep">/</span>
+            <span class="lobby-brand-sub">Digital SAT Practice</span>
+          </div>
+        </div>
+
+        <div class="lobby-topbar-right">
+          <span id="lobbyOverallBadge" class="lobby-progress-pill">0 / 98 answered</span>
+          <span class="lobby-badge">Band 7 Hard &bull; Desmos Enabled</span>
+        </div>
       </div>
-      <span class="lobby-badge">Band 7 Hard Mock &bull; Q-Bank Calibrated</span>
     </header>
     <div class="bb-stripe"></div>
 
     <main class="lobby-main">
       <section class="lobby-hero">
-        <div>
-          <div class="lobby-eyebrow">Official SAT Question Bank &bull; Band 7 Hard Calibration</div>
-          <h1 class="lobby-title">Digital SAT Practice Test</h1>
+        <div class="lobby-hero-copy">
+          <div class="lobby-eyebrow">
+            <span class="eyebrow-dot"></span>
+            Official SAT Question Bank &bull; Band 7 Hard Calibration
+          </div>
+          <h1 class="lobby-title">Digital SAT Full-Length Practice Exam</h1>
           <p class="lobby-subtitle">
-            Calibrated to official College Board Band-7 Question Bank mechanics: multi-variable inferences, model-application cross-texts, comparative data traps, possessive &amp; long-distance modifiers, idiomatic transitions, and Desmos-resistant symbolic math.
+            Engineered to mirror College Board&rsquo;s hardest adaptive tier: multi-variable causal inferences, model-application cross-texts, inline geometry diagrams, Desmos-resistant math, and the integrated <strong>Desmos Graphing Calculator</strong>.
           </p>
+
+          <!-- Exam Flow Timeline Strip -->
+          <div class="exam-flow-strip" aria-label="Exam sequence">
+            <div class="flow-step"><span class="flow-num">1</span> R&amp;W Mod 1 <em>32m</em></div>
+            <span class="flow-arrow">&rarr;</span>
+            <div class="flow-step"><span class="flow-num">2</span> R&amp;W Mod 2 <em>32m</em></div>
+            <span class="flow-arrow">&rarr;</span>
+            <div class="flow-step flow-break">Break <em>10m</em></div>
+            <span class="flow-arrow">&rarr;</span>
+            <div class="flow-step"><span class="flow-num">3</span> Math Mod 1 <em>35m</em></div>
+            <span class="flow-arrow">&rarr;</span>
+            <div class="flow-step"><span class="flow-num">4</span> Math Mod 2 <em>35m</em></div>
+          </div>
+
           <div class="lobby-actions">
-            <button id="startFullTestBtn" class="btn btn-primary">
-              Start Full Practice Test
+            <button id="startFullTestBtn" class="btn btn-primary btn-lg" type="button">
+              <span>Start Full Practice Test</span>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
             </button>
-            <button id="viewScoreReportLobbyBtn" class="btn btn-secondary hidden">
+            <button id="viewScoreReportLobbyBtn" class="btn btn-secondary btn-lg hidden" type="button">
               View Score Report
             </button>
-            <button id="resetAllProgressBtn" class="btn btn-ghost btn-sm hidden">
+            <button id="resetAllProgressBtn" class="btn btn-ghost btn-sm hidden" type="button">
               Reset Progress
             </button>
           </div>
         </div>
 
         <aside class="lobby-summary-panel">
-          <h2 class="summary-panel-title">Exam Specifications</h2>
+          <div class="summary-panel-header">
+            <h2 class="summary-panel-title">Test Specifications</h2>
+            <span class="desmos-ready-chip">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="20 6 9 17 4 12"></polyline></svg>
+              Desmos Built-In
+            </span>
+          </div>
+
           <div class="summary-stats-grid">
             <div class="summary-stat">
               <div class="summary-stat-val">98</div>
-              <div class="summary-stat-label">Total Questions (4 Modules)</div>
+              <div class="summary-stat-label">Questions (92 Scored)</div>
             </div>
             <div class="summary-stat">
               <div class="summary-stat-val">2h 14m</div>
-              <div class="summary-stat-label">Standard Testing Time</div>
+              <div class="summary-stat-label">Total Testing Time</div>
             </div>
             <div class="summary-stat">
               <div class="summary-stat-val">54</div>
-              <div class="summary-stat-label">Reading &amp; Writing (2 &times; 32m)</div>
+              <div class="summary-stat-label">Reading &amp; Writing</div>
             </div>
             <div class="summary-stat">
               <div class="summary-stat-val">44</div>
-              <div class="summary-stat-label">Math &bull; Calc Allowed (2 &times; 35m)</div>
+              <div class="summary-stat-label">Math &bull; 11 SPR</div>
             </div>
           </div>
 
           <div class="lobby-setting-row">
             <div>
               <div class="lobby-setting-label">Official Countdown Timer</div>
-              <div class="lobby-setting-sub">Disable for untimed self-paced practice</div>
+              <div class="lobby-setting-sub">Turn off for untimed self-paced practice</div>
             </div>
             <label class="toggle-switch" aria-label="Toggle countdown timer">
               <input type="checkbox" id="timedModeToggle" checked>
@@ -80,8 +122,10 @@
       </section>
 
       <div class="section-heading-row">
-        <h2 class="section-heading">Exam Modules</h2>
-        <span class="section-hint">Take modules in sequence or launch any module directly</span>
+        <div>
+          <h2 class="section-heading">Exam Modules</h2>
+          <p class="section-hint">Take all four modules in sequence or jump straight into any section below.</p>
+        </div>
       </div>
 
       <div id="lobbyModuleGrid" class="module-grid"></div>
@@ -118,18 +162,11 @@
           <span>Highlights &amp; Notes</span>
         </button>
 
-        <button id="toolCalcBtn" class="bb-tool-btn hidden" type="button" title="Graphing & Scientific Calculator">
+        <button id="toolCalcBtn" class="bb-tool-btn hidden" type="button" title="Desmos Graphing Calculator">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-            <rect x="4" y="2" width="16" height="20" rx="2"></rect>
-            <line x1="8" y1="6" x2="16" y2="6"></line>
-            <line x1="8" y1="11" x2="8.01" y2="11"></line>
-            <line x1="12" y1="11" x2="12.01" y2="11"></line>
-            <line x1="16" y1="11" x2="16.01" y2="11"></line>
-            <line x1="8" y1="15" x2="8.01" y2="15"></line>
-            <line x1="12" y1="15" x2="12.01" y2="15"></line>
-            <line x1="16" y1="15" x2="16.01" y2="15"></line>
-            <line x1="8" y1="19" x2="12" y2="19"></line>
-            <line x1="16" y1="19" x2="16.01" y2="19"></line>
+            <rect x="4" y="2" width="16" height="20" rx="2.5"></rect>
+            <line x1="8" y1="6.5" x2="16" y2="6.5"></line>
+            <path d="M7.5 16c1.5-4 3-5 4.5-1.5S15 17 16.5 12" stroke-width="1.7"></path>
           </svg>
           <span>Calculator</span>
         </button>
@@ -192,7 +229,7 @@
     <!-- Main Question Workspace -->
     <main id="examWorkspace" class="bb-workspace"></main>
 
-    <!-- Check Your Work Screen (replaces workspace when reviewing end of module) -->
+    <!-- Check Your Work Screen -->
     <section id="moduleReviewScreen" class="review-module-screen hidden"></section>
 
     <div class="bb-stripe"></div>
@@ -201,6 +238,7 @@
     <footer class="bb-footer">
       <div class="bb-footer-left">
         <span id="footerStudentLabel">Practice Student</span>
+        <span class="footer-kbd-hint">&larr;/&rarr; Nav &bull; A&ndash;D Pick &bull; M Flag</span>
       </div>
 
       <div class="bb-footer-center">
@@ -246,11 +284,11 @@
       <h1>Take a 10-Minute Break</h1>
       <div id="breakTimerDisplay" class="break-timer">10:00</div>
       <p>
-        You have completed the Reading and Writing section. When you are ready, continue to Section 2: Math (Module 1, 22 questions, 35 minutes). Calculator and Reference Sheet tools will be enabled automatically.
+        You have completed Reading and Writing. When you are ready, continue to Section 2: Math (Module 1, 22 questions, 35 minutes). The built-in <strong>Desmos Graphing Calculator</strong> and Reference Sheet will be enabled automatically.
       </p>
       <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
-        <button id="resumeAfterBreakBtn" class="btn btn-primary" type="button">Resume Testing Now</button>
-        <button id="breakToLobbyBtn" class="btn btn-secondary" type="button">Return to Lobby</button>
+        <button id="resumeAfterBreakBtn" class="btn btn-primary btn-lg" type="button">Resume Testing Now</button>
+        <button id="breakToLobbyBtn" class="btn btn-secondary btn-lg" type="button">Return to Lobby</button>
       </div>
     </div>
   </div>
@@ -260,11 +298,20 @@
        ====================================================================== -->
   <div id="scoreScreen" class="score-screen hidden">
     <header class="lobby-topbar">
-      <div class="lobby-brand">
-        <div class="lobby-brand-mark">B</div>
-        <span>Bluebook&trade; Score Report &amp; Answer Review</span>
-      </div>
-      <div style="display:flex;gap:10px;">
+      <div class="lobby-topbar-inner">
+        <div class="lobby-brand">
+          <div class="lobby-brand-mark" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+              <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+              <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+            </svg>
+          </div>
+          <div class="lobby-brand-text">
+            <span class="lobby-brand-name">Bluebook&trade;</span>
+            <span class="lobby-brand-sep">/</span>
+            <span class="lobby-brand-sub">Score Report &amp; Answer Review</span>
+          </div>
+        </div>
         <button id="scoreBackToLobbyBtn" class="btn btn-secondary btn-sm" type="button">Back to Lobby</button>
       </div>
     </header>
@@ -274,112 +321,102 @@
   </div>
 
   <!-- ======================================================================
-       FLOATING MODAL: GRAPHING & SCIENTIFIC CALCULATOR
+       FLOATING / DOCKABLE MODAL: DESMOS GRAPHING CALCULATOR (+ OFFLINE FALLBACK)
        ====================================================================== -->
-  <div id="calcModal" class="floating-modal calc-modal hidden" role="dialog" aria-label="Calculator">
+  <div id="calcModal" class="floating-modal calc-modal hidden" role="dialog" aria-label="Desmos Graphing Calculator">
     <div id="calcModalHeader" class="floating-modal-header">
       <span class="floating-modal-title">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <rect x="4" y="2" width="16" height="20" rx="2"></rect>
-          <line x1="8" y1="6" x2="16" y2="6"></line>
-        </svg>
-        Graphing &amp; Scientific Calculator
+        <span class="desmos-pill-dot"></span>
+        <span>Desmos Graphing Calculator</span>
       </span>
       <div class="floating-modal-actions">
-        <button id="calcExpandBtn" class="modal-icon-btn" type="button">Expand</button>
-        <button id="closeCalcBtn" class="modal-icon-btn" type="button">&times;</button>
+        <button id="calcClearBtn" class="modal-icon-btn" type="button" title="Reset Desmos expressions">Clear</button>
+        <button id="calcDockBtn" class="modal-icon-btn" type="button" title="Dock calculator to left side of screen">Dock Left</button>
+        <button id="calcExpandBtn" class="modal-icon-btn" type="button" title="Toggle calculator size">Expand</button>
+        <button id="closeCalcBtn" class="modal-icon-btn modal-close-btn" type="button" aria-label="Close calculator">&times;</button>
       </div>
     </div>
 
-    <div class="calc-tabs">
-      <button class="calc-tab active" data-mode="scientific" type="button">Scientific</button>
-      <button class="calc-tab" data-mode="graphing" type="button">Graphing (y = f(x))</button>
+    <!-- Real Desmos Container -->
+    <div id="desmosMountWrap" class="desmos-mount-wrap">
+      <div id="desmosCalculatorEl" class="desmos-calculator-el"></div>
+      <div id="desmosLoadingState" class="desmos-loading">
+        <div class="desmos-spinner"></div>
+        <span>Loading Desmos Graphing Calculator&hellip;</span>
+      </div>
     </div>
 
-    <div class="floating-modal-body">
-      <!-- Scientific Mode -->
-      <div id="calcSciPane">
-        <div class="calc-display-box">
-          <div class="calc-input-row">
-            <input id="calcExprInput" class="calc-expr-input" type="text" placeholder="e.g. sqrt(72) or (3+5)/2" autocomplete="off">
-            <button id="calcDegToggle" class="btn btn-secondary btn-sm" style="padding:3px 9px;font-size:0.72rem;" type="button">DEG</button>
-          </div>
-          <div id="calcResultOut" class="calc-result-out"></div>
-        </div>
-
-        <div class="calc-keypad">
-          <button class="calc-key op" data-val="sin(">sin</button>
-          <button class="calc-key op" data-val="cos(">cos</button>
-          <button class="calc-key op" data-val="tan(">tan</button>
-          <button class="calc-key op" data-val="pi">&pi;</button>
-          <button class="calc-key op" data-val="CLEAR">AC</button>
-
-          <button class="calc-key op" data-val="sqrt(">√</button>
-          <button class="calc-key op" data-val="^2">x&sup2;</button>
-          <button class="calc-key op" data-val="^">x&#8319;</button>
-          <button class="calc-key op" data-val="(">(</button>
-          <button class="calc-key op" data-val=")">)</button>
-
-          <button class="calc-key" data-val="7">7</button>
-          <button class="calc-key" data-val="8">8</button>
-          <button class="calc-key" data-val="9">9</button>
-          <button class="calc-key op" data-val="/">÷</button>
-          <button class="calc-key op" data-val="BACK">DEL</button>
-
-          <button class="calc-key" data-val="4">4</button>
-          <button class="calc-key" data-val="5">5</button>
-          <button class="calc-key" data-val="6">6</button>
-          <button class="calc-key op" data-val="*">&times;</button>
-          <button class="calc-key op" data-val="abs(">|x|</button>
-
-          <button class="calc-key" data-val="1">1</button>
-          <button class="calc-key" data-val="2">2</button>
-          <button class="calc-key" data-val="3">3</button>
-          <button class="calc-key op" data-val="-">&minus;</button>
-          <button class="calc-key op" data-val="log(">log</button>
-
-          <button class="calc-key" data-val="0">0</button>
-          <button class="calc-key" data-val=".">.</button>
-          <button class="calc-key op" data-val="ln(">ln</button>
-          <button class="calc-key op" data-val="+">+</button>
-          <button class="calc-key eq" data-val="EVAL">=</button>
-        </div>
-
-        <div id="calcHistory" class="calc-history"></div>
+    <!-- Automatic Offline Fallback Calculator (shown only if Desmos CDN is unreachable) -->
+    <div id="offlineCalcFallback" class="hidden">
+      <div class="calc-tabs">
+        <button class="calc-tab active" data-mode="scientific" type="button">Scientific (Offline)</button>
+        <button class="calc-tab" data-mode="graphing" type="button">Graphing (Offline)</button>
       </div>
-
-      <!-- Graphing Mode -->
-      <div id="calcGraphPane" class="hidden">
-        <div class="graph-eq-list">
-          <div class="graph-eq-row">
-            <span class="graph-color-dot" style="background:#1d4ed8;"></span>
-            <input class="graph-eq-input" type="text" placeholder="y = x^2 - 4" aria-label="Equation 1">
+      <div class="floating-modal-body">
+        <div id="calcSciPane">
+          <div class="calc-display-box">
+            <div class="calc-input-row">
+              <input id="calcExprInput" class="calc-expr-input" type="text" placeholder="e.g. sqrt(72) or (3+5)/2" autocomplete="off">
+              <button id="calcDegToggle" class="btn btn-secondary btn-sm" style="padding:3px 9px;font-size:0.72rem;" type="button">DEG</button>
+            </div>
+            <div id="calcResultOut" class="calc-result-out"></div>
           </div>
-          <div class="graph-eq-row">
-            <span class="graph-color-dot" style="background:#dc2626;"></span>
-            <input class="graph-eq-input" type="text" placeholder="y = 4" aria-label="Equation 2">
+          <div class="calc-keypad">
+            <button class="calc-key op" data-val="sin(">sin</button>
+            <button class="calc-key op" data-val="cos(">cos</button>
+            <button class="calc-key op" data-val="tan(">tan</button>
+            <button class="calc-key op" data-val="pi">&pi;</button>
+            <button class="calc-key op" data-val="CLEAR">AC</button>
+            <button class="calc-key op" data-val="sqrt(">√</button>
+            <button class="calc-key op" data-val="^2">x&sup2;</button>
+            <button class="calc-key op" data-val="^">x&#8319;</button>
+            <button class="calc-key op" data-val="(">(</button>
+            <button class="calc-key op" data-val=")">)</button>
+            <button class="calc-key" data-val="7">7</button>
+            <button class="calc-key" data-val="8">8</button>
+            <button class="calc-key" data-val="9">9</button>
+            <button class="calc-key op" data-val="/">÷</button>
+            <button class="calc-key op" data-val="BACK">DEL</button>
+            <button class="calc-key" data-val="4">4</button>
+            <button class="calc-key" data-val="5">5</button>
+            <button class="calc-key" data-val="6">6</button>
+            <button class="calc-key op" data-val="*">&times;</button>
+            <button class="calc-key op" data-val="abs(">|x|</button>
+            <button class="calc-key" data-val="1">1</button>
+            <button class="calc-key" data-val="2">2</button>
+            <button class="calc-key" data-val="3">3</button>
+            <button class="calc-key op" data-val="-">&minus;</button>
+            <button class="calc-key op" data-val="log(">log</button>
+            <button class="calc-key" data-val="0">0</button>
+            <button class="calc-key" data-val=".">.</button>
+            <button class="calc-key op" data-val="ln(">ln</button>
+            <button class="calc-key op" data-val="+">+</button>
+            <button class="calc-key eq" data-val="EVAL">=</button>
           </div>
-          <div class="graph-eq-row">
-            <span class="graph-color-dot" style="background:#15803d;"></span>
-            <input class="graph-eq-input" type="text" placeholder="y = ..." aria-label="Equation 3">
-          </div>
-          <div class="graph-eq-row">
-            <span class="graph-color-dot" style="background:#9333ea;"></span>
-            <input class="graph-eq-input" type="text" placeholder="y = ..." aria-label="Equation 4">
-          </div>
+          <div id="calcHistory" class="calc-history"></div>
         </div>
 
-        <div class="graph-canvas-wrap">
-          <canvas id="graphCanvas"></canvas>
-          <div class="graph-controls">
-            <button id="graphZoomIn" class="graph-ctrl-btn" type="button" title="Zoom in">+</button>
-            <button id="graphZoomOut" class="graph-ctrl-btn" type="button" title="Zoom out">&minus;</button>
-            <button id="graphReset" class="graph-ctrl-btn" type="button" title="Reset view">&#8634;</button>
+        <div id="calcGraphPane" class="hidden">
+          <div class="graph-eq-list">
+            <div class="graph-eq-row"><span class="graph-color-dot" style="background:#1d4ed8;"></span><input class="graph-eq-input" type="text" placeholder="y = x^2 - 4" aria-label="Equation 1"></div>
+            <div class="graph-eq-row"><span class="graph-color-dot" style="background:#dc2626;"></span><input class="graph-eq-input" type="text" placeholder="y = 4" aria-label="Equation 2"></div>
+            <div class="graph-eq-row"><span class="graph-color-dot" style="background:#15803d;"></span><input class="graph-eq-input" type="text" placeholder="y = ..." aria-label="Equation 3"></div>
+            <div class="graph-eq-row"><span class="graph-color-dot" style="background:#9333ea;"></span><input class="graph-eq-input" type="text" placeholder="y = ..." aria-label="Equation 4"></div>
           </div>
-          <div id="graphCoords" class="graph-coords">(0.00, 0.00)</div>
+          <div class="graph-canvas-wrap">
+            <canvas id="graphCanvas"></canvas>
+            <div class="graph-controls">
+              <button id="graphZoomIn" class="graph-ctrl-btn" type="button" title="Zoom in">+</button>
+              <button id="graphZoomOut" class="graph-ctrl-btn" type="button" title="Zoom out">&minus;</button>
+              <button id="graphReset" class="graph-ctrl-btn" type="button" title="Reset view">&#8634;</button>
+            </div>
+            <div id="graphCoords" class="graph-coords">(0.00, 0.00)</div>
+          </div>
         </div>
       </div>
     </div>
+
+    <div id="calcResizeHandle" class="calc-resize-handle" title="Drag to resize calculator"></div>
   </div>
 
   <!-- ======================================================================
@@ -389,7 +426,7 @@
     <div id="refModalHeader" class="floating-modal-header">
       <span class="floating-modal-title">Reference Sheet</span>
       <div class="floating-modal-actions">
-        <button id="closeRefBtn" class="modal-icon-btn" type="button">&times;</button>
+        <button id="closeRefBtn" class="modal-icon-btn modal-close-btn" type="button" aria-label="Close reference sheet">&times;</button>
       </div>
     </div>
 
@@ -505,11 +542,11 @@
   <div id="reviewDetailOverlay" class="review-detail-overlay hidden" role="dialog" aria-modal="true">
     <div class="review-detail-modal">
       <div class="review-detail-header">
-        <div id="reviewDetailTitle" style="font-weight:700;font-size:0.98rem;">Question Review</div>
+        <div id="reviewDetailTitle" style="font-weight:700;font-size:0.96rem;">Question Review</div>
         <div style="display:flex;gap:8px;align-items:center;">
           <button id="reviewPrevBtn" class="modal-icon-btn" type="button">&larr; Prev</button>
           <button id="reviewNextBtn" class="modal-icon-btn" type="button">Next &rarr;</button>
-          <button id="closeReviewDetailBtn" class="modal-icon-btn" type="button">&times;</button>
+          <button id="closeReviewDetailBtn" class="modal-icon-btn modal-close-btn" type="button">&times;</button>
         </div>
       </div>
       <div id="reviewDetailBody" class="review-detail-body"></div>

@@ -151,6 +151,7 @@ function closeFloatingModals() {
   document.getElementById('refModal').classList.add('hidden');
   document.getElementById('toolCalcBtn').classList.remove('active');
   document.getElementById('toolRefBtn').classList.remove('active');
+  if (window.bluebookCalc) window.bluebookCalc.onClose();
 }
 
 // ============================================================================
@@ -160,17 +161,25 @@ function renderLobby() {
   const timedToggle = document.getElementById('timedModeToggle');
   timedToggle.checked = state.timedMode;
 
+  const totalAnswered = SAT_MODULES.reduce((acc, m) => {
+    const ms = state.modules[m.id];
+    return acc + Object.values(ms.answers).filter(v => v !== undefined && String(v).trim() !== '').length;
+  }, 0);
+  const overallBadge = document.getElementById('lobbyOverallBadge');
+  if (overallBadge) overallBadge.textContent = `${totalAnswered} / 98 answered`;
+
   const anyProgress = hasAnyProgress();
   const anyCompleted = SAT_MODULES.some(m => state.modules[m.id].completed);
   const allCompleted = SAT_MODULES.every(m => state.modules[m.id].completed);
 
   const startBtn = document.getElementById('startFullTestBtn');
+  const startLabel = startBtn.querySelector('span') || startBtn;
   if (allCompleted) {
-    startBtn.textContent = 'Retake From Module 1';
+    startLabel.textContent = 'Retake From Module 1';
   } else if (anyProgress) {
-    startBtn.textContent = 'Resume Practice Test';
+    startLabel.textContent = 'Resume Practice Test';
   } else {
-    startBtn.textContent = 'Start Full Practice Test';
+    startLabel.textContent = 'Start Full Practice Test';
   }
 
   document.getElementById('viewScoreReportLobbyBtn').classList.toggle('hidden', !anyProgress && !anyCompleted);
@@ -180,7 +189,9 @@ function renderLobby() {
   grid.innerHTML = SAT_MODULES.map((mod, idx) => {
     const ms = state.modules[mod.id];
     const answeredCount = Object.values(ms.answers).filter(v => v !== undefined && String(v).trim() !== '').length;
+    const pct = Math.round((answeredCount / mod.totalQuestions) * 100);
     const isUpper = mod.moduleNumber === 2;
+    const isMath = mod.section === 'Math';
     let statusClass = '';
     let statusText = 'Not Started';
     if (ms.completed) {
@@ -193,7 +204,7 @@ function renderLobby() {
 
     const mins = Math.round(mod.durationSeconds / 60);
     return `
-      <div class="module-card">
+      <div class="module-card ${isMath ? 'is-math' : ''}">
         <div>
           <div class="module-card-top">
             <span class="module-tag ${isUpper ? 'upper' : ''}">${mod.tier}</span>
@@ -201,9 +212,12 @@ function renderLobby() {
           </div>
           <h3 class="module-card-title">${mod.title}</h3>
           <div class="module-card-meta">
-            <span>${mod.totalQuestions} Questions</span>
-            <span>${mins} Minutes</span>
-            <span>${mod.section === 'Math' ? 'Calculator Allowed' : 'Split-Pane Passages'}</span>
+            <span class="module-meta-chip">${mod.totalQuestions} Questions</span>
+            <span class="module-meta-chip">${mins} Min</span>
+            <span class="module-meta-chip">${isMath ? 'Desmos Allowed' : 'Split-Pane Passages'}</span>
+          </div>
+          <div class="module-progress-bar">
+            <div class="module-progress-fill" style="width:${pct}%;"></div>
           </div>
         </div>
         <div class="module-card-footer">
@@ -1363,15 +1377,19 @@ function bindGlobalEvents() {
     if (willOpen) {
       modal.style.zIndex = '82';
       refModal.style.zIndex = '80';
-      if (window.bluebookCalc.mode === 'graphing') {
-        requestAnimationFrame(() => window.bluebookCalc.drawGraph());
+      if (window.bluebookCalc.isDocked) {
+        document.getElementById('examWorkspace')?.classList.add('desmos-docked');
       }
+      window.bluebookCalc.onOpen();
+    } else {
+      window.bluebookCalc.onClose();
     }
   });
 
   document.getElementById('closeCalcBtn').addEventListener('click', () => {
     document.getElementById('calcModal').classList.add('hidden');
     document.getElementById('toolCalcBtn').classList.remove('active');
+    window.bluebookCalc.onClose();
   });
 
   document.getElementById('toolRefBtn').addEventListener('click', () => {
@@ -1532,8 +1550,9 @@ function bindGlobalEvents() {
   // Keyboard shortcuts during exam
   document.addEventListener('keydown', e => {
     if (state.view !== 'exam' || state.inModuleReview) return;
-    const tag = document.activeElement?.tagName;
-    if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+    const active = document.activeElement;
+    const tag = active?.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || active?.isContentEditable || active?.closest('#calcModal')) return;
 
     const mod = getCurrentModule();
     const ms = getCurrentModState();
